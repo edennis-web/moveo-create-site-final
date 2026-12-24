@@ -164,7 +164,7 @@ b, em { font-weight: 700; }
   .finale { display: block; min-height: 0; }
   .end { padding-top: clamp(90px, 14vh, 130px); }
   .end .sec__title { font-size: var(--big); }
-  :root { --big: clamp(30px, 11.4vw, 56px); --edge: clamp(26px, 7.6vw, 36px); } /* (a phone: the words keep a real margin from the edges) */ /* (on a phone the words are big, over as many lines as they need) */
+  :root { --big: clamp(30px, 11.4vw, 56px); --edge: clamp(30px, 9vw, 38px); } /* (a phone: the words keep a real margin from the edges) */ /* (on a phone the words are big, over as many lines as they need) */
   .nav { left: 12px; right: 12px; padding: 6px 6px 6px 14px; border-radius: 12px; }
   .nav__cta { padding: 9px 12px 10px; font-size: 12px; border-radius: 8px; }
   .copy--launch { top: 26vh; }
@@ -268,3 +268,5 @@ b, em { font-weight: 700; }
 @media (max-width: 760px) { .footer__legal .fm { display: inline; } .footer__legal .fx { display: none; } }
 
 @media (max-width: 760px) { .cue { bottom: 9%; } } /* (a phone: up, clear of the browser's bar) */
+
+html, body { overflow-x: clip; } /* (nothing can widen the page or let it slide sideways: every section sits square on the screen) */
