@@ -129,6 +129,16 @@ function lineFor(s) {
   if (s.beats) return beatLines(s);
   if (!s.line || !s.anchor) return null;
   const r = rectOf(s.anchor), w = lineW();
+  if (s.line === 'launch' && mob) { // a phone: in from the lower left, one calm round loop of our line, then straight up to the rocket
+    const zR = clamp(VW * 0.3, 96, 132), y0 = VH * 0.86, lw2 = VW * 0.19, lh2 = Math.min(VW * 0.27, VH * 0.16), lx2 = VW * 0.38;
+    const T = [VW - zR * 1.05, Math.max(r.b + zR * 1.05, y0 - lh2 - zR * 0.55)], dir = [Math.cos(-62 * Math.PI / 180), Math.sin(-62 * Math.PI / 180)];
+    const loopP = ML.ell2(lx2, y0, lw2, lh2);
+    const D = [[-w * 3, VH * 0.97], [VW * 0.1, VH * 0.925], [lx2 - lw2 * 1.6, y0 + VH * 0.012], ...loopP, [lx2 + lw2 * 1.7, y0 - VH * 0.004],
+      [T[0] - dir[0] * zR * 0.95, T[1] - dir[1] * zR * 0.95], [T[0] - dir[0] * zR * 0.35, T[1] - dir[1] * zR * 0.35], T];
+    const S = ML.stroke(D, w * 1.1); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR;
+    const ix = S.pts.findIndex((q) => q.x > lx2 + lw2 * 1.5 && q.y > y0 - VH * 0.03); S.fR = ix > 0 ? S.pts[ix].len / S.len : 0.7; // (the rocket comes in after the loop)
+    S.dirA = Math.atan2(dir[1], dir[0]); return S;
+  }
   if (s.line === 'launch') { // the trail "to launch." rides up on: from under the screen, one loop, up to under the words
     const lw = Math.min(VH * 0.17, VW * 0.22), s0 = r.l + r.w * 0.55, dx = Math.max(0, Math.min(r.w * 0.6 + w * 0.2, VW - w - lw * 0.6 - s0)); // (the first scribble, moved right so it ends under "launch")
     const sx = clamp(s0 + dx, 60, VW - 80), E = [r.l - w * 0.2 + dx, r.b + w * 1.4];
@@ -145,8 +155,11 @@ function lineFor(s) {
     const S = ML.stroke(D, w * 1.15); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S;
   }
   if (s.line === 'smear') { // the mark "a push." leaves as it is shoved in
-    const h = r.h * 0.34, y = r.t + r.h * 0.56, S = ML.stroke([[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.9, y]], h);
-    S.to = r.l - h * 0.9; S.from = -h * 6; S.yy = y; return S;
+    let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
+      const cs = getComputedStyle(s.anchor), cx2 = s.pctx; cx2.save(); cx2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx2.measureText('a'); cx2.restore();
+      if (m.fontBoundingBoxAscent) y = r.t + r.h / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 - m.actualBoundingBoxAscent / 2; } catch (e) { /* (keep the estimate) */ }
+    const h = r.h * 0.34, S = ML.stroke([[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h);
+    S.to = r.l - h * 0.55; S.from = -h * 6; S.yy = y; return S;
   }
   return null;
 }
@@ -157,7 +170,7 @@ function beatLines(s) {
     const r = rectOf($('[data-anchor]', bt)), y = r.b + w * 0.55;
     let D;
     if (i === 0) { // the thinking: a line under the end of the word that lifts off into one loop, like a thought, and away
-      const nar = mob || VW - r.r < r.h * 3.4, lx = nar ? Math.min(r.h * 1.7, (VW - r.r) * 0.95) : Math.min(r.h * 1.75, (VW - r.r) * 0.55), ly = nar ? Math.max(lx, r.h * 2.8) : lx, b = r.b + w * 0.85, x = r.r + lx * (nar ? -0.02 : 0.12); // (much bigger than the letters, so it reads as a flourish, never as one more letter; a phone: tall and narrow in the room beside the word)
+      const nar = mob || VW - r.r < r.h * 3.4, lx = mob ? Math.min(r.h * 1.25, (VW - r.r - 14) / 1.4) : nar ? Math.min(r.h * 1.7, (VW - r.r) * 0.95) : Math.min(r.h * 1.75, (VW - r.r) * 0.55), ly = mob ? Math.max(lx, r.h * 2.1) : nar ? Math.max(lx, r.h * 2.8) : lx, b = r.b + w * 0.85, x = r.r + lx * (nar ? -0.02 : 0.12); // (much bigger than the letters, so it reads as a flourish, never as one more letter; a phone: tall and narrow in the room beside the word)
       const Q = (u, v) => [x + lx * u, b - ly * v];
       D = [[r.l + r.w * 0.5, b + w * 0.1], [r.r - r.w * 0.1, b], Q(0.36, 0.12), Q(0.76, 0.5), Q(0.74, 0.96), Q(0.44, 1.1), Q(0.16, 0.88), Q(0.22, 0.46), Q(0.64, 0.28), Q(1.05, 0.44), Q(1.36, 0.8)];
     } else if (i === 1) { // the craft: a soft, careful wave under the word
@@ -216,17 +229,17 @@ function capsBuild(s) {
     const tail = pen(ex, ey, hd, TP).slice(1).map(([x, y]) => W(x, y));
     const head = HP ? pen(sx0, sy0, hb, HP).slice(1).reverse().map(([x, y]) => W(x, y)) : [W(-VW * 0.2, VH * 0.47)];
     // as the camera comes closer, the craft and the execution curl: a loop grows out of each (so the ribbons are not all alike)
-    const g = i ? 1 : null; // (as the camera comes closer, the craft and the execution start to squiggle, like a marker that won't keep straight)
+    const lift = mob ? [0.07, 0.06, 0][i] * VH / K : 0, g = i || lift ? 1 : null; // (lift: on a phone the thinking and the craft rise a little as the camera comes in) // (as the camera comes closer, the craft and the execution start to squiggle, like a marker that won't keep straight)
     const mk = (zz) => {
       let DD = D;
-      if (g && zz > 0.001) {
+      if (i && zz > 0.001) {
         const sxw = (x) => (x - Fw.x) * K + C.x, Wd = [0, [-0.1, 1.1, 0.1, 0.62], [-0.1, 1.1, 0.085, 0.8]][i], DN = [];
         for (let k = 1; k < D.length; k++) { const a = D[k - 1], b = D[k], n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (VW * 0.012 / K))); for (let t = 0; t < n; t++) DN.push([lerp(a[0], b[0], t / n), lerp(a[1], b[1], t / n)]); }
         DN.push(D[D.length - 1]);
         DD = DN.map(([x, y]) => { const u = (sxw(x) / VW - Wd[0]) / (Wd[1] - Wd[0]); if (u <= 0 || u >= 1) return [x, y]; const win = Math.min(1, Math.sin(Math.PI * u) * 2.2), ph = (sxw(x) / VW) / Wd[3] * Math.PI * 2;
           return [x, y + (VH * Wd[2] / K) * zz * win * (Math.sin(ph + i * 2.2) + 0.25 * Math.sin(ph * 1.7 + 1))]; });
       }
-      const S = ML.stroke([...head, ...DD, ...tail], w);
+      const ly = lift * zz, S = ML.stroke(ly ? [...head, ...DD, ...tail].map(([x, y]) => [x, y - ly]) : [...head, ...DD, ...tail], w);
       const d0 = D[0], i0 = S.pts.reduce((b, q, k) => (Math.hypot(q.x - d0[0], q.y - d0[1]) < Math.hypot(S.pts[b].x - d0[0], S.pts[b].y - d0[1]) ? k : b), 0);
       const d1 = D[D.length - 1], i1 = S.pts.reduce((b, q, k) => (k > i0 && Math.hypot(q.x - d1[0], q.y - d1[1]) < Math.hypot(S.pts[b].x - d1[0], S.pts[b].y - d1[1]) ? k : b), i0);
       S.c = L.c; S.tc = COL.ink; S.a = i0; S.b = i1; S.d = [13.75 + i * 0.12, 0.85]; S.zb = zz; if (g) S.mk = mk; return S;
@@ -333,7 +346,7 @@ function capsDraw(s, y) {
     if (b - a < 1) continue;
     const fc = S.blk && d > 0.78 ? mixHex(COL.ink, COL.grey, smooth(clamp((d - 0.78) / 0.2))) : S.c; // (inside the black one is the next page)
     const tA = S.blk ? smooth(clamp((y - S.d[0] - 0.2) / 0.4)) * (1 - smooth(clamp(d / 0.3))) : ta;
-    if (S.blk || tA <= 0 || !S.cuts || !S.cuts.length) { c.fillStyle = fc; fillRange(c, S, a, b); }
+    if (tA <= 0 || (!S.blk && (!S.cuts || !S.cuts.length))) { c.fillStyle = fc; fillRange(c, S, a, b); }
     if (tA <= 0) continue;
     const P2 = S.pts, n = P2.length - 1, L0 = P2[Math.floor(a)].len, L1 = P2[Math.min(n, Math.floor(b))].len, lo = L0 + P.w * 0.55, hi = L1 - P.w * 0.55;
     const ok = (L) => L > lo && L < hi && !S.tight[Math.max(1, Math.min(n, ML.indexAt(S, L)))];
@@ -342,10 +355,19 @@ function capsDraw(s, y) {
       c.font = `700 ${P.fs * 0.9}px Unbounded, sans-serif`; c.fillStyle = '#fff';
       if (!S.cw || S.cfs !== P.fs) { S.cfs = P.fs; S.cw = []; let x = 0; for (const ch of BUZZ) { const wc = c.measureText(ch).width * (ch === ' ' ? 1.3 : 1) + P.fs * 0.04; S.cw.push([x + wc / 2, ch]); x += wc; } S.cw.push([x + P.fs * 0.9, '✦']); S.U = x + P.fs * 1.8; }
       const off = ((y - CAP.blk[0]) * VW * 0.2 + now * 0.05) / P.K;
+      // (like the others: where it crosses itself it is laid in pieces, the strand that comes back over, with its own words; a phrase never runs under a crossing)
+      const cs = (S.cuts || []).filter((l) => l > L0 && l < L1), ends = [...cs, Infinity], gap = P.fs * 0.9, phr = [];
       for (let u = Math.floor((L0 - off) / S.U) - 1; off + u * S.U < L1; u++) {
-        const base = off + u * S.U; if (!S.cw.every(([x]) => ok(base + x))) continue; // (whole phrases only)
-        for (const [x, ch] of S.cw) { if (ch === ' ') continue; c.save(); along(c, S, base + x, P.fs); if (ch === '✦') spark(c, 0, 0, P.fs * 0.34); else c.fillText(ch, 0, P.fs * 0.05); c.restore(); }
+        const base = off + u * S.U; if (!S.cw.every(([x]) => ok(base + x) && !cs.some((l) => Math.abs(base + x - l) < gap))) continue; // (whole phrases only)
+        phr.push(base);
       }
+      let from = a;
+      ends.forEach((E, kk) => {
+        const to = E === Infinity ? b : Math.max(from, Math.min(b, ML.indexAt(S, E))); c.globalAlpha = 1; c.fillStyle = fc; fillRange(c, S, Math.max(0, from - 1), to); from = to;
+        c.globalAlpha = tA; c.fillStyle = '#fff'; const lo2 = kk ? ends[kk - 1] : -Infinity;
+        for (const base of phr) { if (base + S.cw[0][0] < lo2 || base + S.cw[0][0] >= E) continue;
+          for (const [x, ch] of S.cw) { if (ch === ' ') continue; c.save(); along(c, S, base + x, P.fs); if (ch === '✦') spark(c, 0, 0, P.fs * 0.34); else c.fillText(ch, 0, P.fs * 0.05); c.restore(); } }
+      });
       c.globalAlpha = 1; continue;
     }
     // what we do, running along it, in DM Mono: whole words only
@@ -530,7 +552,8 @@ function sceneAt(s, y) {
     let fresh = false; if (f !== s.lastF) { s.lastF = f; fresh = true; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, VW, VH); c.fillStyle = s.lc; ML.fill(c, S, f * S.Q.length); }
     if (s.rocket) { // the rocket on the tip of its trail, flying the way the line goes (round the loop too)
       const R0 = s.rocket, n = S.pts.length - 1, j = Math.max(1, Math.min(n, Math.round(f * n))), A = S.pts[Math.max(0, j - 7)], B = S.pts[Math.min(n, j + 1)];
-      const a = Math.atan2(B.y - A.y, B.x - A.x), q = S.pts[j], z = R0.z, cx = q.x + Math.cos(a) * z * 0.36, cy = q.y + Math.sin(a) * z * 0.36, e = smooth(clamp((f - 0.01) / 0.08));
+      const a0 = Math.atan2(B.y - A.y, B.x - A.x), q = S.pts[j], z = R0.z, e = S.fR ? smooth(clamp((f - S.fR) / 0.1)) : smooth(clamp((f - 0.01) / 0.08));
+      const a = S.fR ? S.dirA : a0, cx = q.x + Math.cos(a) * z * 0.36, cy = q.y + Math.sin(a) * z * 0.36; // (a phone: it flies one steady way, no spin)
       const bz = smooth(clamp((f - 0.9) / 0.1)); // (it arrives: three quick marks at its nose, in our line)
       if (bz > 0 && fresh) { // (three little strokes of our own marker line, in the line's colour)
         const nx = q.x + Math.cos(a) * z * 0.74, ny = q.y + Math.sin(a) * z * 0.74, mw = S.w ? S.w * 0.38 : lineW() * 0.38; c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = s.lc;
@@ -605,13 +628,13 @@ function buildInk() {
 const DD = window.MoveoDoodles, DP = DD ? DD.PAIRS : [];
 const DOODS = [ // (each one says something about its words; rot: its own tilt; fly: where it comes from, in its own sizes, as the scene scrolls)
   { sel: '.launch', id: 'rocket', p: 9, at: [1, 1], atM: [1, 1], tip: true, k: 1.2 }, // (heading for the scribble, closer with every bit of scroll)
-  { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.8, 1.75], s: 1.25, d: 0.75, k: 1, r: -8 },
-  { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [1.5, 0.95], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
+  { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.5, 3.1], midM: true, s: 1.25, d: 0.75, k: 1, r: -8 },
+  { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [1.5, 0.55], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
   { sel: '.copy--brand .ln > span', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, atM: [1.3, 1.5], d: 0.7, k: 0.8, r: -14 }, // (with the phone: at its lower left, under "everyone")
-  { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.12, -1.1], d: 0.5, k: 1.1, r: -12 },
-  { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.82, 1.8], d: 1.9, k: 1, r: 8 },
+  { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.1, -1.35], d: 0.5, k: 1.1, r: -12 },
+  { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.7], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'chat', p: 0, at: [1.6, 0.82], atM: [2.55, 0.42], s: 0.95, d: 0.9, k: 1.5, r: 8, rot: 22 },
+  { sel: '#contact-title b', id: 'chat', p: 0, at: [1.6, 0.82], atM: [2.78, 0.42], s: 0.95, d: 0.9, k: 1.5, r: 8, rot: 22 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -628,7 +651,8 @@ function buildDood() {
       const side = fr.left > tR + z * 0.7, cx = side ? (tR + fr.left) / 2 : Math.min(hr.right - z * 0.62, tR + z * 0.75), cy = side ? fr.top + fr.height * 0.6 : tB - z * 0.42;
       return { q, host, x: cx - hr.left - z / 2, y: cy - hr.top - z / 2, z };
     }
-    const z = sz * (q.s || 1), at = (mob && q.atM) || q.at, x = clamp(br.left - hr.left + br.width * at[0] - z / 2, 6, hr.width - z - 6), y = br.top - hr.top + br.height * at[1] - z / 2;
+    const z = sz * (q.s || 1), at = (mob && q.atM) || q.at, x = mob && q.midM ? (hr.width - z) / 2 : clamp(br.left - hr.left + br.width * at[0] - z / 2, 6, hr.width - z - 6), // (midM: in the middle of a phone screen)
+      y = br.top - hr.top + br.height * at[1] - z / 2;
     return { q, host, x, y, z };
   }).filter(Boolean);
   root.classList.remove('measuring');
@@ -840,6 +864,7 @@ const PACE = [0.6, 0.5, 0.42, 0.36, 0.3, 0.5, 0.45, 0.42]; // (per scene, in ord
 function paceAt(px) {
   const y = (px - stageTop) / VH;
   if (y > STAGE_LEN + 0.05) return 1.1; // (the page after the story: a plain, easy scroll)
+  if (mob && y < 3.0) return 0.5; // (a phone: the whole first line at one even pace, no change of speed on the way)
   if (y < 0.75) return 0.3; // (out of the logo: quick, but not too quick)
   if (y > 3.0 && y < 3.75) return 0.36; // (the line swelling into the page: let it happen)
   for (const W of WIPES) if (y > W.m - IN && y < W.m + (W.kind === 'band' ? OUT : 0.15)) return 0.8;
