@@ -272,3 +272,5 @@ b, em { font-weight: 700; }
 html, body { overflow-x: clip; } /* (nothing can widen the page or let it slide sideways: every section sits square on the screen) */
 
 .nav { left: calc(var(--edge) - clamp(14px, 1.4vw, 20px)); right: calc(var(--edge) - clamp(14px, 1.4vw, 20px)); } /* (the logo in the bar lines up with the words below it) */
+
+.sec__title { position: relative; z-index: 1; } /* (the words lie over their own underline) */

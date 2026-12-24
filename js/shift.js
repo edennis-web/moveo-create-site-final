@@ -611,7 +611,7 @@ function sceneAt(s, y) {
    after the stage, when the section comes in. */
 const inkPaths = {
   under(r) { // one stroke of our line under it: even, straight-ended, almost straight, a soft curve rising to the right
-    const lw = lineW() * 0.95, y = r.bl !== undefined ? r.bl + lw * 1.0 - r.h * 0.03 : r.b + r.h * 0.07, x0 = r.l - r.w * 0.02, x1 = r.r + r.w * 0.04, h = r.h, w = x1 - x0; // (placed like the beats' lines: from the real baseline)
+    const lw = lineW() * 0.95, y = r.bl !== undefined ? r.bl + lw * (mob ? 0.34 : 0.5) - r.h * 0.03 : r.b + r.h * 0.07, x0 = r.l - r.w * 0.02, x1 = r.r + r.w * 0.04, h = r.h, w = x1 - x0; // (placed like the beats' lines: from the real baseline)
     return `M${x0} ${y + h * 0.035}C${x0 + w * 0.32} ${y + h * 0.06} ${x0 + w * 0.7} ${y + h * 0.035} ${x1} ${y - h * 0.02}`; // (almost straight: a slight, uneven rise at the end)
   },
   circle(r) { // a scribbled loop around it
@@ -670,7 +670,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 11, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.9, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.7, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
