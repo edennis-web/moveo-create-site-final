@@ -40,7 +40,7 @@
   };
   Object.values(D).forEach((v) => { if (v.extra) v.p = [...v.p, ...v.extra]; });
   // colour pairs: [line, sticker], only our colours
-  const PAIRS = [[C.ink, C.aqua], [C.ink, C.peach], [C.paper, C.blue], [C.ink, C.pink], [C.paper, C.violet], [C.blue, C.paper], [C.ink, C.violet], [C.ink, C.paper], [C.paper, C.pink], [C.blue, C.aqua], [C.paper, C.ink], [C.violet, C.paper], [C.peach, C.paper]];
+  const PAIRS = [[C.ink, C.aqua], [C.ink, C.peach], [C.paper, C.blue], [C.ink, C.pink], [C.paper, C.violet], [C.blue, C.paper], [C.ink, C.violet], [C.ink, C.paper], [C.paper, C.pink], [C.blue, C.aqua], [C.paper, C.ink], [C.violet, C.paper], [C.peach, C.paper], [C.pink, C.paper]];
   let n = 0;
   /* the ink is drawn as a filled marker outline, not a stroke: every line is one unbroken piece that goes a little
      thinner at its ends and breathes a little along the way, like a real pen (never perfectly even); corners are
