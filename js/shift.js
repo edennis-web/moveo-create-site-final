@@ -171,7 +171,7 @@ function lineFor(s) {
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
       const cs = getComputedStyle(s.anchor), cx2 = s.pctx; cx2.save(); cx2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx2.measureText('a'); cx2.restore();
       const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; s.anchor.appendChild(sp); const bl = sp.getBoundingClientRect().bottom; sp.remove(); // (the real baseline, as the browser lays it)
-      void m; if (bl > r.t - 2 && bl <= r.b + 4) y = bl - parseFloat(cs.fontSize) * 0.3; } catch (e) { /* (keep the estimate) */ } // (the middle of the small letters: half their height above the real baseline, from the font size alone, the same on every phone)
+      void m; if (bl > r.t - 2 && bl <= r.b + 4) y = bl - parseFloat(cs.fontSize) * (mob ? 0.36 : 0.3); } catch (e) { /* (keep the estimate) */ } // (the middle of the small letters: half their height above the real baseline, from the font size alone, the same on every phone)
     const h = r.h * 0.34, S = ML.stroke(mob ? [[-h * 6, y], [r.l * 0.4, y], [r.l - h * 0.55, y]] : [[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h); // (a phone: dead level, straight at the middle of the a)
     S.to = r.l - h * 0.55; S.from = -h * 6; S.yy = y; return S;
   }
@@ -280,8 +280,8 @@ function capsBuild(s) {
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.31, 0.53, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
-    : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), w); // (long and calm, one big loop hanging under it)
+  const B = ML.stroke(up ? pw(1.18, 0.02, 129, [[0.5, 5], [0.5, -9], [0.5, 6], [0.6, -3], [1.6, 0]])
+    : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), up ? w * 1.4 : w); // (a phone: one long diagonal, as wide as the others look) (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
     for (let k = 0; k <= n * 24; k++) { const th = (k / 24) * Math.PI * 2, t = k / (n * 24), a2 = L * t + amp * m * Math.sin(th) * 1.15, b2 = tall * m * (1 - Math.cos(th)) / 2 * (0.85 + 0.3 * Math.sin(k * 0.13)); out.push(W(P0[0] + u[0] * a2 + nr[0] * b2, P0[1] + u[1] * a2 + nr[1] * b2)); }
@@ -299,7 +299,7 @@ function capsBuild(s) {
   ];
   const G = thin.map((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.al = q.a; S.a = 0; S.b = 0; S.d = [13.85 + j * 0.1, 0.9]; return S; });
   B.c = COL.ink; B.blk = true; B.a = 0; B.b = 0; B.d = CAP.blk;
-  const tgt = up ? [0.85 * VW, 0.83 * VH] : [0.86 * VW, 0.7 * VH];
+  const tgt = up ? [0.5 * VW, 0.55 * VH] : [0.86 * VW, 0.7 * VH];
   B.dv = B.pts.reduce((b, q) => (Math.hypot((q.x - Fw.x) * K + C.x - tgt[0], (q.y - Fw.y) * K + C.y - tgt[1]) < Math.hypot((b.x - Fw.x) * K + C.x - tgt[0], (b.y - Fw.y) * K + C.y - tgt[1]) ? q : b));
   // where a ribbon turns too tightly to read, no words; elsewhere they follow it, any way up (as a ribbon does)
   [...out, B].forEach((S) => tightOf(S, w));
@@ -540,7 +540,16 @@ function sceneAt(s, y) {
       c.setTransform(s.pr * sc, 0, 0, s.pr * sc, s.pr * tx, s.pr * ty);
       c.save(); c.beginPath(); c.rect(Ps.x, -1e5, 2e5, 2e5); c.clip(); // (from the e on, the pen writes)
       c.fillStyle = s.lc; ML.fill(c, S, f * S.Q.length);
-      if (sw > 0) { c.restore(); c.save(); c.strokeStyle = s.lc; c.lineCap = 'round'; c.lineJoin = 'round';
+      if (sw > 0 && mob) { // (a phone: the line widens, up and down evenly, keeping its own wave, until it is the page: one clean move)
+        c.restore(); c.save(); c.setTransform(s.pr, 0, 0, s.pr, 0, 0); c.fillStyle = s.lc;
+        const NC = 48, lo = new Array(NC + 1).fill(Infinity), hi = new Array(NC + 1).fill(-Infinity);
+        for (const q of S.pts) { const X = q.x * sc + tx, Y = q.y * sc + ty, k = Math.round(clamp(X / VW) * NC); if (Y < lo[k]) lo[k] = Y; if (Y > hi[k]) hi[k] = Y; }
+        for (let k = 0; k <= NC; k++) if (lo[k] === Infinity) { let a = k - 1; while (a >= 0 && lo[a] === Infinity) a--; let b = k + 1; while (b <= NC && lo[b] === Infinity) b++; const A = a >= 0 ? a : b, B = b <= NC ? b : a; if (A < 0 || A > NC) continue; const t = A === B ? 0 : (k - A) / (B - A); lo[k] = lerp(lo[A], lo[B], t); hi[k] = lerp(hi[A], hi[B], t); }
+        const e = sw * 0.35 + smooth(sw) * 0.65, d = lerp(S.w * sc * 0.5, VH * 1.1, e);
+        c.beginPath(); for (let k = 0; k <= NC; k++) { const X = k / NC * VW + (k === 0 ? -20 : k === NC ? 20 : 0); k ? c.lineTo(X, lo[k] - d) : c.moveTo(X, lo[k] - d); }
+        for (let k = NC; k >= 0; k--) { const X = k / NC * VW + (k === 0 ? -20 : k === NC ? 20 : 0); c.lineTo(X, hi[k] + d); } c.closePath(); c.fill();
+        c.restore(); c.save(); c.setTransform(s.pr * sc, 0, 0, s.pr * sc, s.pr * tx, s.pr * ty);
+      } else if (sw > 0) { c.restore(); c.save(); c.strokeStyle = s.lc; c.lineCap = 'round'; c.lineJoin = 'round';
         if (!S.dist) { const G = [], lp = S.pts.filter((q, k) => k % 3 === 0); for (let gx = 0; gx <= 32; gx++) for (let gy = 0; gy <= 20; gy++) { const X = VW * gx / 32, Y = VH * gy / 20; G.push(Math.min(...lp.map((q) => Math.hypot((q.x * sc + tx) - X, (q.y * sc + ty) - Y)))); } S.dist = G.sort((a, b) => a - b); S.p0 = S.dist.findIndex((d) => d > S.w * sc / 2) / S.dist.length; }
         const D = S.dist, pp = lerp(Math.max(0, S.p0), 1, sw * 0.7 + smooth(sw) * 0.3), dd = D[Math.min(D.length - 1, Math.floor(pp * (D.length - 1)))] * (pp >= 1 ? 1.15 : 1);
         const lwS = Math.max(S.w, (2 * dd + 6) / sc); // (as wide as it takes to cover an even share more of the screen at each bit of scroll: the page fills evenly, never in a jump)
@@ -658,9 +667,9 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [0.8, 0.31], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
   { sel: '.copy--brand .ln > span', selM: '.now .mk', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, w: 6.6, atM: [0.21, 1.57], d: 0.7, k: 0.8, r: -14 }, // (a phone: under "For now.", just touching the bottom left of its loop) // (with the phone: at its lower left, under "everyone")
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.1, -1.35], d: 0.5, k: 1.1, r: -12 },
-  { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.7], d: 1.9, k: 1, r: 8 },
+  { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [2.32, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [2.1, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -741,18 +750,19 @@ function inkOf(s) {
 function build() {
   VW = innerWidth; VH = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); mob = VW < 760;
   stage.style.height = reduced ? '' : `${STAGE_LEN * VH + VH}px`;
+  pin.style.height = reduced ? '' : `${VH}px`; // (the stage is exactly the screen we can see, on every phone and browser: centred means centred, nothing hides under the browser's bars)
   stageTop = stage.offsetTop;
-  const k = dpr; sw.width = Math.round(VW * k); sw.height = Math.round(VH * k); sw.style.width = VW + 'px';
+  const k = dpr; sw.width = Math.round(VW * k); sw.height = Math.round(VH * k); sw.style.width = VW + 'px'; sw.style.height = VH + 'px';
   WIPES.forEach((W, i) => { W.lead$ = sweep(W.ang + 6, i * 2.1 + 1, true); W.fill$ = sweep(W.ang, i * 3.7 + 2, false); W.back$l = sweep(180 - W.ang + 6, i * 1.3 + 4, true); W.back$f = sweep(180 - W.ang, i * 2.9 + 5, false); });
   // measure the words where they rest (every part and camera in place), then lay the lines around them
   { const h = scenes[0]; if (!h.dive) { h.dive = document.createElement('canvas'); h.dive.className = 'dive'; h.dive.setAttribute('aria-hidden', 'true'); h.el.appendChild(h.dive); }
-    h.dive.width = Math.round(VW * dpr); h.dive.height = Math.round(VH * dpr); h.dive.style.width = VW + 'px'; }
+    h.dive.width = Math.round(VW * dpr); h.dive.height = Math.round(VH * dpr); h.dive.style.width = VW + 'px'; h.dive.style.height = VH + 'px'; }
   pin.classList.add('is-fixed'); // (measured with the stage held at the top of the screen, wherever the page happens to be)
   scenes.forEach((s) => { s.ink = null; s.el.style.visibility = 'visible'; s.on = null; s.lastF = -1; if (s.cam) s.cam.style.transform = ''; s.parts.forEach((p) => { p.el.style.transform = ''; p.el.style.opacity = ''; }); });
   scenes.forEach((s) => {
     if (s.pen) {
       s.pr = dpr; // (the close-up needs a sharper canvas)
-      s.pen.width = Math.round(VW * s.pr); s.pen.height = Math.round(VH * s.pr); s.pen.style.width = VW + 'px';
+      s.pen.width = Math.round(VW * s.pr); s.pen.height = Math.round(VH * s.pr); s.pen.style.width = VW + 'px'; s.pen.style.height = VH + 'px';
       if (s.line === 'write') s.cam.style.transformOrigin = '0 0';
     }
     s.S = lineFor(s);
@@ -850,7 +860,8 @@ function glideTo(y) { target = clamp(y, 0, maxY()); if (!gliding) { cur = scroll
    scene stands complete to the next one; from the clients on, the page scrolls freely as usual */
 const REST = [0, 3.0, 4.95, 6.45, 8.45, 10.2, 12.3, 12.95, 13.55, 15.05, 15.8]; // (in screens of scroll, where each scene stands complete)
 const stops = () => {
-  const A = [...REST.map((r) => stageTop + r * VH), ...$$('.sec').map((s) => s.offsetTop), maxY()].map((v) => Math.min(Math.round(v), maxY())).sort((x, y) => x - y), out = [];
+  const A = [...REST.filter((r) => !(mob && (r === 12.3 || r === 12.95))).map((r) => stageTop + r * VH), // (a phone: the three come one after another in one scroll)
+    ...$$('.sec').map((s) => s.offsetTop), maxY()].map((v) => Math.min(Math.round(v), maxY())).sort((x, y) => x - y), out = [];
   A.forEach((v, i) => { if (i && v - A[i - 1] < 8) return; const p = out[out.length - 1]; if (p !== undefined && p >= stageTop + STAGE_LEN * VH - 4 && v - p > VH * 1.15) { const n = Math.ceil((v - p) / (VH * 0.85)); for (let k = 1; k < n; k++) out.push(Math.round(p + ((v - p) * k) / n)); } out.push(v); }); // (a tall part after the story: in screen-sized steps; but from the last scene into the clients, one move: the dive, the grey and the clients rising, never a stop on an empty screen)
   return out;
 };
@@ -935,7 +946,8 @@ function tweenTo(y, quick) {
     T.push(T[k - 1] + Math.abs(y - from) / N / VH / (quick ? 3 : paceAt(p)));
   }
   const toLaunch = !quick && Math.abs((y - stageTop) / VH - 4.95) < 0.02 && y > from; // (the rocket's rise: same path, just slower)
-  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : 3000), t0 = performance.now();
+  const beats3 = !quick && mob && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
+  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000), t0 = performance.now();
   const going = tween && tween.v > 0.02; // (already moving: carry on, easing only into the stop)
   const ease = going ? (t) => Math.sin(Math.PI * t / 2) : (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const me = tween = { to: y };
