@@ -383,15 +383,16 @@ function capsDraw(s, y) {
       const cs = (S.cuts || []).filter((l) => l > L0 && l < L1), ends = [...cs, Infinity], gap = P.fs * 0.9, phr = [];
       for (let u = Math.floor((L0 - off) / S.U) - 1; off + u * S.U < L1; u++) {
         const base = off + u * S.U; let al = 1;
-        for (const [x] of S.cw) { al = Math.min(al, soft(base + x)); if (al <= 0) break; } void gap; // (whole phrases, fading softly near a crossing or a tight turn: never popping)
+        al = Math.max(...S.cw.map(([x]) => soft(base + x))); void gap; // (whole phrases, fading softly near a crossing or a tight turn: never popping)
         if (al > 0.01) phr.push([base, al]);
       }
       let from = a;
       ends.forEach((E, kk) => {
         const to = E === Infinity ? b : Math.max(from, Math.min(b, ML.indexAt(S, E))); c.globalAlpha = 1; c.fillStyle = fc; fillRange(c, S, Math.max(0, from - 1), to); from = to;
         c.globalAlpha = tA; c.fillStyle = '#fff'; const lo2 = kk ? ends[kk - 1] : -Infinity;
-        for (const [base, al] of phr) { if (base + S.cw[0][0] < lo2 || base + S.cw[0][0] >= E) continue; c.globalAlpha = tA * al;
-          for (const [x, ch] of S.cw) { if (ch === ' ') continue; c.save(); along(c, S, base + x, P.fs); if (ch === '✦') spark(c, 0, 0, P.fs * 0.34); else c.fillText(ch, 0, P.fs * 0.05); c.restore(); } }
+        for (const [base] of phr) for (const [x, ch] of S.cw) { // (letter by letter, each on the piece it is on, like the other ribbons: nothing jumps or goes missing)
+          const L = base + x; if (ch === ' ' || L < lo2 || L >= E) continue; const al = soft(L); if (al <= 0.01) continue; c.globalAlpha = tA * al;
+          c.save(); along(c, S, L, P.fs); if (ch === '✦') spark(c, 0, 0, P.fs * 0.34); else c.fillText(ch, 0, P.fs * 0.05); c.restore(); }
       });
       c.globalAlpha = 1; continue;
     }
