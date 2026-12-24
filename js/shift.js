@@ -280,7 +280,7 @@ function capsBuild(s) {
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.2, 0.9, -40, [[0.4, 22], [0.45, -48], [0.45, 44], [0.45, -36], [0.4, 20], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.22, 1.04, -62, [[0.26, 45], [0.3, -100], [0.3, 105], [0.3, -100], [0.3, 95], [0.28, -45], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), up ? w * 1.4 : w); // (a phone: one long diagonal, as wide as the others look) (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
