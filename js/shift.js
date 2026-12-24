@@ -691,7 +691,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.copy--brand .ln > span', selM: '.now .mk', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, w: 6.6, atM: [0.21, 1.57], d: 0.7, k: 0.8, r: -14 }, // (a phone: under "For now.", just touching the bottom left of its loop) // (with the phone: at its lower left, under "everyone")
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 13, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
-  { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
+  { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 8, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
   { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.75, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
@@ -973,7 +973,7 @@ function tweenTo(y, quick) {
   }
   const toLaunch = !quick && Math.abs((y - stageTop) / VH - 4.95) < 0.02 && y > from; // (the rocket's rise: same path, just slower)
   const beats3 = !quick && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
-  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000) * (beats3 ? 0.8 : 1), t0 = performance.now(); // (from SHIFT on to the three words: a little quicker)
+  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000) * (beats3 ? 0.6 : 1), t0 = performance.now(); // (from SHIFT on to the three words: a little quicker)
   const going = tween && tween.v > 0.02; // (already moving: carry on, easing only into the stop)
   const ease = going ? (t) => Math.sin(Math.PI * t / 2) : (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const me = tween = { to: y };
