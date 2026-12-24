@@ -284,7 +284,7 @@ function capsBuild(s) {
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.22, 1.04, -50, [[0.26, 45], [0.3, -100], [0.3, 105], [0.3, -100], [0.3, 95], [0.28, -45], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.22, 1.04, -55, [[0.26, 45], [0.3, -100], [0.3, 105], [0.3, -100], [0.3, 95], [0.28, -45], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), up ? w * 1.4 : w); // (a phone: one long diagonal, as wide as the others look) (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
@@ -353,6 +353,7 @@ function along(c, S, L, fs) { // where a letter at length L sits on a ribbon, an
 }
 function capsDraw(s, y) {
   const P = s.cap; if (!P) return;
+  { const zi = y < CAP.t0 + 0.42 ? '2' : ''; if (s.el.style.zIndex !== zi) s.el.style.zIndex = zi; } // (while the beats' words are still going, they stay over their strokes: the strokes carry on under them, no jump of layers, either way)
   const c = s.scrib.getContext('2d'), pr = s.spr, ox = VW * 0.25, oy = VH * 0.25, now = performance.now();
   const key = y.toFixed(4); if (key === s.lastF && (y < 13.9 || y > 16.75)) return; s.lastF = key; // (while the words show, they keep running)
   const z = smooth(clamp((y - CAP.zoom[0]) / (CAP.zoom[1] - CAP.zoom[0]))), d = clamp((y - CAP.dive[0]) / (CAP.dive[1] - CAP.dive[0]));
@@ -675,7 +676,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 13, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.47, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.6, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -915,7 +916,7 @@ if (!reduced) {
   let ty0 = null, tStep = false;
   addEventListener('touchstart', (e) => { ty0 = e.touches[0].clientY; tStep = false; gliding = false; }, { passive: true });
   addEventListener('touchmove', (e) => {
-    if (ty0 === null || (e.target.closest && e.target.closest('input, textarea'))) return;
+    const ae = document.activeElement; if (ty0 === null || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && e.target.closest && e.target.closest('input, textarea'))) return; // (a swipe that starts on a form field is a step like any other; only while typing in it does the page leave it alone)
     const dy = ty0 - e.touches[0].clientY, dir = Math.sign(dy) || 1;
     if (stepping(dir, tween ? tween.to : scrollY)) {
       if (e.cancelable) e.preventDefault();
