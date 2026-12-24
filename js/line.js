@@ -174,9 +174,11 @@
   }
   /** fill quads [from, to) on a canvas (to may be fractional: the pen's head; its end is cut straight) */
   function fill(c, S, upto = Infinity) {
-    const n = Math.min(S.Q.length, Math.floor(upto));
+    const n = Math.min(S.Q.length, Math.floor(upto)), fr = n < S.Q.length ? upto - n : 0;
     c.beginPath();
     for (let k = 0; k < n; k++) { const q = S.Q[k]; c.moveTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.lineTo(q[2][0], q[2][1]); c.lineTo(q[3][0], q[3][1]); c.closePath(); }
+    if (fr > 0.001 && n >= 0) { const q = S.Q[n]; // (the last bit grows smoothly, not a whole piece at a time)
+      c.moveTo(q[0][0], q[0][1]); c.lineTo(q[0][0] + (q[1][0] - q[0][0]) * fr, q[0][1] + (q[1][1] - q[0][1]) * fr); c.lineTo(q[3][0] + (q[2][0] - q[3][0]) * fr, q[3][1] + (q[2][1] - q[3][1]) * fr); c.lineTo(q[3][0], q[3][1]); c.closePath(); }
     c.fill('nonzero');
   }
   /** the stroke as one SVG path (dp decimals) */

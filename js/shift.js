@@ -171,8 +171,8 @@ function lineFor(s) {
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
       const cs = getComputedStyle(s.anchor), cx2 = s.pctx; cx2.save(); cx2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx2.measureText('a'); cx2.restore();
       const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; s.anchor.appendChild(sp); const bl = sp.getBoundingClientRect().bottom; sp.remove(); // (the real baseline, as the browser lays it)
-      if (m.actualBoundingBoxAscent > 0 && bl > r.t && bl <= r.b + 2) y = bl - m.actualBoundingBoxAscent * (mob ? 0.6 : 0.5); } catch (e) { /* (keep the estimate) */ }
-    const h = r.h * 0.34, S = ML.stroke([[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h);
+      if (m.actualBoundingBoxAscent > 0 && bl > r.t && bl <= r.b + 2) y = bl - m.actualBoundingBoxAscent * (mob ? 0.72 : 0.5); } catch (e) { /* (keep the estimate) */ }
+    const h = r.h * 0.34, S = ML.stroke(mob ? [[-h * 6, y], [r.l * 0.4, y], [r.l - h * 0.55, y]] : [[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h); // (a phone: dead level, straight at the middle of the a)
     S.to = r.l - h * 0.55; S.from = -h * 6; S.yy = y; return S;
   }
   return null;
@@ -182,11 +182,11 @@ function beatLines(s) {
   const w = lineW() * 0.95, br = $$('.bt [data-anchor]', s.el).map(rectOf); s.bstep = br.length > 2 ? (br[2].t + br[2].b - br[0].t - br[0].b) / 4 : 0; // (from one word to the next)
   const baseOf = (el) => { const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; el.appendChild(sp); const v = sp.getBoundingClientRect().bottom; sp.remove(); return v; }; // (the real baseline: every browser draws the word's box a little differently)
   return $$('.bt', s.el).map((bt, i) => {
-    const an = $('[data-anchor]', bt), r = rectOf(an), bl = baseOf(an), y = bl + w * 0.5; // (right under its own word)
+    const an = $('[data-anchor]', bt), r = rectOf(an), bl = baseOf(an), y = bl + w * (mob ? 0.12 : 0.5); // (right under its own word; a phone: hugging its baseline, well clear of the next line)
     let D;
     if (i === 0) { // the thinking: a line under the end of the word that lifts off into one loop, like a thought, and away
       if (mob) { // a phone: under the end of the word, then one round loop of our line rising beside it, and away off the edge
-        const b = bl + w * 0.9, wd = Math.min(r.h * 2, (VW - 6 - r.r - w * 1.15) / 0.83), h = Math.max(r.h * 1.5, wd * 0.95), cx = r.r + w * 0.62 + wd * 0.33;
+        const b = bl + w * 0.4, wd = Math.min(r.h * 2, (VW - 6 - r.r - w * 1.15) / 0.83), h = Math.max(r.h * 1.5, wd * 0.95), cx = r.r + w * 0.62 + wd * 0.33;
         D = [[r.l + r.w * 0.42, b + w * 0.08], [r.r - r.w * 0.2, b], ...ML.ell2(cx, b, wd, h).slice(1, -1), [cx + wd * 1.2, b - h * 0.08], [cx + wd * 2.2, b - h * 0.3]];
         const S = ML.stroke(D, w); S.c = COL[bt.dataset.lc]; S.D = D; S.w = w; return S;
       }
@@ -274,13 +274,13 @@ function capsBuild(s) {
   const loopDn = (cx, cy, r, ax = 1, ay = 1.1) => ML.ell2(cx * VW, cy * VH, r * m * ax, r * m * ay, true).map(([x, y]) => W(x, y)); // (hangs down from the line)
   const pw = (fx, fy, hd, plan) => pen(fx * VW, fy * VH, hd, plan).map(([x, y]) => W(x, y));
   const more = up ? [
-    { c: COL.violet, tc: '#fff', D: pw(1.2, 1.0, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
+    { c: COL.violet, tc: '#fff', D: pw(1.2, 0.97, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
   ] : [
     { c: COL.violet, tc: '#fff', D: pw(0.49, 0.07, 75, [[0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from the top, a loose loop turning the other way, then a long swing off)
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.31, 0.5, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.31, 0.53, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), w); // (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
@@ -373,7 +373,7 @@ function capsDraw(s, y) {
     if (tA <= 0 || (!S.blk && (!S.cuts || !S.cuts.length))) { c.fillStyle = fc; fillRange(c, S, a, b); }
     if (tA <= 0) continue;
     const P2 = S.pts, n = P2.length - 1, L0 = P2[Math.floor(a)].len, L1 = P2[Math.min(n, Math.floor(b))].len, lo = L0 + P.w * 0.55, hi = L1 - P.w * 0.55;
-    const FD = P.fs * 2.2, xu = (S.xu || []).filter((l) => l > L0 - FD * 3 && l < L1 + FD * 3), soft = (L) => { let m = Math.min(L - lo, hi - L, S.dT ? S.dT[Math.max(0, Math.min(n, ML.indexAt(S, L)))] - P.w * 0.25 : 1e9); for (const l of xu) m = Math.min(m, Math.abs(L - l) - P.w * 0.75); return smooth(clamp(m / FD)); }; // (and where it passes under its own strand, its words fade away and come back, never cut) // (how much a letter shows: fades out near a tight turn or the ribbon's end)
+    const FD = P.fs * 2.2, xu = (S.xu || []).filter((l) => l > L0 - FD * 3 && l < L1 + FD * 3), soft = (L) => smooth(clamp(Math.min(L - lo, hi - L) / (P.fs * 0.8))); void FD; void xu; // (the words run all along, solid, through every turn: the strand that comes back over simply covers them) // (and where it passes under its own strand, its words fade away and come back, never cut) // (how much a letter shows: fades out near a tight turn or the ribbon's end)
     c.globalAlpha = tA; c.textAlign = 'center'; c.textBaseline = 'middle';
     if (S.blk) { // the buzzwords, bold, in our other font, again and again, running
       c.font = `700 ${P.fs * 0.9}px Unbounded, sans-serif`; c.fillStyle = '#fff';
@@ -659,7 +659,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.1, -1.35], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.7], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.82, 0.82], atM: [2.5, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [2.32, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -914,7 +914,7 @@ const PACE = [0.6, 0.5, 0.42, 0.36, 0.3, 0.5, 0.45, 0.42]; // (per scene, in ord
 function paceAt(px) {
   const y = (px - stageTop) / VH;
   if (y > STAGE_LEN + 0.05) return 1.1; // (the page after the story: a plain, easy scroll)
-  if (mob && y < 3.0) return 1.6; // (a phone: the whole first line at one even pace, no change of speed on the way, and not slow)
+  if (mob && y < 3.0) return 2.3; // (a phone: the whole first line at one even pace, no change of speed on the way, and not slow)
   if (y < 0.75) return 0.3; // (out of the logo: quick, but not too quick)
   if (y > 3.0 && y < 3.75) return 0.36; // (the line swelling into the page: let it happen)
   for (const W of WIPES) if (y > W.m - IN && y < W.m + (W.kind === 'band' ? OUT : 0.15)) return tweenDir < 0 && !W.noIn ? 0.42 : 0.8; // (back through a cut: slower, the scene builds itself again under it)
