@@ -171,7 +171,7 @@ function lineFor(s) {
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
       const cs = getComputedStyle(s.anchor), cx2 = s.pctx; cx2.save(); cx2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx2.measureText('a'); cx2.restore();
       const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; s.anchor.appendChild(sp); const bl = sp.getBoundingClientRect().bottom; sp.remove(); // (the real baseline, as the browser lays it)
-      if (m.actualBoundingBoxAscent > 0 && bl > r.t && bl <= r.b + 2) y = bl - m.actualBoundingBoxAscent * (mob ? 0.72 : 0.5); } catch (e) { /* (keep the estimate) */ }
+      void m; if (bl > r.t - 2 && bl <= r.b + 4) y = bl - parseFloat(cs.fontSize) * 0.3; } catch (e) { /* (keep the estimate) */ } // (the middle of the small letters: half their height above the real baseline, from the font size alone, the same on every phone)
     const h = r.h * 0.34, S = ML.stroke(mob ? [[-h * 6, y], [r.l * 0.4, y], [r.l - h * 0.55, y]] : [[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h); // (a phone: dead level, straight at the middle of the a)
     S.to = r.l - h * 0.55; S.from = -h * 6; S.yy = y; return S;
   }
@@ -746,6 +746,7 @@ function build() {
   // measure the words where they rest (every part and camera in place), then lay the lines around them
   { const h = scenes[0]; if (!h.dive) { h.dive = document.createElement('canvas'); h.dive.className = 'dive'; h.dive.setAttribute('aria-hidden', 'true'); h.el.appendChild(h.dive); }
     h.dive.width = Math.round(VW * dpr); h.dive.height = Math.round(VH * dpr); h.dive.style.width = VW + 'px'; }
+  pin.classList.add('is-fixed'); // (measured with the stage held at the top of the screen, wherever the page happens to be)
   scenes.forEach((s) => { s.ink = null; s.el.style.visibility = 'visible'; s.on = null; s.lastF = -1; if (s.cam) s.cam.style.transform = ''; s.parts.forEach((p) => { p.el.style.transform = ''; p.el.style.opacity = ''; }); });
   scenes.forEach((s) => {
     if (s.pen) {
@@ -763,10 +764,11 @@ function build() {
   scenes.forEach((s) => { const f = REST.filter((v) => v > s.s && v < s.e); s.full = f.length ? f[f.length - 1] : (s.s + s.e) / 2; });
   scenes.forEach((s) => { const r = REST.filter((v) => v > s.s && v < s.e && WIPES.some((W) => !W.noIn && Math.abs(W.m - s.e) < 0.01)); s.rest = r.length ? r[r.length - 1] : undefined; s.rev = false; });
   buildInk(); buildDood();
+  pin.classList.toggle('is-fixed', pinFx);
 }
 
 /* ------------------------------------------------ every frame the scroll moves */
-let lastBg = '', lastWipe = false, pushOut = { m: -1, p: 0 }, pushIn = { m: -1, p: 0 };
+let pinFx = false, lastBg = '', lastWipe = false, pushOut = { m: -1, p: 0 }, pushIn = { m: -1, p: 0 };
 function frame() {
   raf = 0;
   const y = (scrollY - stageTop) / VH;
@@ -785,6 +787,7 @@ function frame() {
   if (wipe && !wipe.noIn && y < wipe.m) { const A = scenes.find((q) => Math.abs(q.e - wipe.m) < 0.01 && q.rest !== undefined), B = scenes.find((q) => Math.abs(q.s - wipe.m) < 0.01);
     if (A && B && A.rev) { const i = WIPES.indexOf(wipe); let pc = BG0; for (let j = 0; j < i; j++) if (WIPES[j].kind === 'fill') pc = WIPES[j].c; back = { A, B, c: pc, p: clamp((wipe.m - y) / (IN * BACKC)) }; } }
   if (back && back.p < 1) bg = wipe.c; // (the later scene stays, whole, until the scribble has covered it)
+  { const fx = mob && !reduced && scrollY < stageTop + stage.offsetHeight - pin.offsetHeight - 1; if (fx !== pinFx) { pin.classList.toggle('is-fixed', fx); pinFx = fx; } } // (a phone: the stage is held by the screen while the story runs, then lets go exactly where it would stop anyway)
   if (bg !== lastBg) { pin.style.background = bg; tint.style.opacity = 0; lastBg = bg; }
   if (back) {
     const k = dpr; sctx.setTransform(k, 0, 0, k, 0, 0); sctx.clearRect(0, 0, VW, VH);

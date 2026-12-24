@@ -43,9 +43,10 @@ b, em { font-weight: 700; }
 
 /* ---------- the stage ---------- */
 .stage { position: relative; }
-.stage__pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--grey); }
+.stage__pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--ink); }
+.stage__pin.is-fixed { position: fixed; left: 0; right: 0; top: 0; } /* (a phone, through the story: held still by the screen itself, so a phone never makes it shake while the steps move the page) */
 .sweep { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
-.tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--light); }
+.tint { display: none; } /* (the light is off on the stage: it showed as a halo over the black opening) */
 .scene { position: absolute; inset: 0; z-index: 3; visibility: hidden; color: var(--fg); overflow: hidden; }
 .cam { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
 .pen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -171,7 +172,7 @@ b, em { font-weight: 700; }
   #contact-title b::before { content: '\A'; white-space: pre; } /* ("shy." on its own line, with room beside it) */
   .push { font-size: 1.3em; margin-left: 1.1em; }
   .shift { font-size: clamp(48px, 16vw, 120px); }
-  .copy--shift { transform-origin: 0 50%; rotate: calc(var(--o, 0) * -15deg); } /* (a phone: once it is cut, the whole sentence leans a little) */
+  .copy--shift { transform-origin: 0 50%; rotate: calc(var(--o, 0) * -8deg); } /* (a phone: once it is cut, the whole sentence leans a little) */
   .beats { font-size: clamp(26px, 8.6vw, 50px); gap: .95em; transform: translateY(-50%); }
   .copy--brand { font-size: min(var(--big), 10.6vw); } /* ("scrolls past." rolls on one line) */
 
@@ -265,3 +266,5 @@ b, em { font-weight: 700; }
 .rm .dood--tip { display: none; }
 .footer__legal .fm { display: none; }
 @media (max-width: 760px) { .footer__legal .fm { display: inline; } .footer__legal .fx { display: none; } }
+
+@media (max-width: 760px) { .cue { bottom: calc(100lvh - 100svh + 11vh); } } /* (a phone: up, clear of the browser's bar) */
