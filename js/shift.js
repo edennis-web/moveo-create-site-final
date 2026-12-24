@@ -158,8 +158,8 @@ function lineFor(s) {
     // then on under the word and up, beside it: the line is the rocket's trail, and the rocket rides its tip
     const z0 = mob ? clamp(VW * 0.26, 84, 116) : clamp(Math.min(VW, VH * 1.6) * 0.13, 110, 210) * 1.35, l1 = rectOf($('.copy--launch .ln > span', s.el));
     const zR = mob ? clamp(VW * 0.3, 96, 132) : Math.max(56, Math.min(z0, VW - r.r - w * 0.4 - 6)), ang = -52 * Math.PI / 180, dir = [Math.cos(ang), Math.sin(ang)];
-    const Cx = mob ? VW - zR * 0.78 : l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = mob ? r.b + zR * 1.08 : side ? r.t + r.h * 0.2 : r.b + zR * 0.32; // (on a phone: under the words, at the right, with room for its marks) // (no room beside the first line: beside "launch.", a little low)
-    const T = [Cx - dir[0] * zR * (mob ? 0.5 : 0.36), Cy - dir[1] * zR * (mob ? 0.5 : 0.36)]; // (a phone: the line ends short of the rocket)
+    const Cx = mob ? VW - zR * 0.78 : l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = mob ? r.b + zR * 1.08 : side ? r.t + r.h * 0.04 : r.b + zR * 0.2; // (on a phone: under the words, at the right, with room for its marks) // (no room beside the first line: beside "launch.", a little low)
+    const T = [Cx - dir[0] * zR * 0.5, Cy - dir[1] * zR * 0.5]; // (a phone: the line ends short of the rocket)
     // in from the lower left, a soft wave under the words, one tall curl of its own (a drop, not our round loop), then up to the rocket
     const y0 = Math.max(r.b + VH * 0.2, VH * (mob ? 0.86 : 0.84)), lh = mob ? Math.min(VH * 0.2, y0 - T[1] - w * 3) : Math.min(VH * 0.24, y0 - r.b - w * 2), lx = mob ? VW * 0.34 : clamp(lerp(r.r, T[0], 0.42), VW * 0.3, VW - lh * 0.9), lb = lh * 0.42;
     const curl = []; for (let k = 0; k <= 36; k++) { const th = (k / 36) * Math.PI * 2, sx2 = lx + lb * 0.55 * (th / Math.PI - 1) + lb * Math.sin(th) * 0.95, sy2 = y0 - lh * (1 - Math.cos(th)) / 2 * (1 + 0.18 * Math.sin(th)); curl.push([sx2, sy2]); }
@@ -280,7 +280,7 @@ function capsBuild(s) {
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.22, 1.04, -62, [[0.26, 45], [0.3, -100], [0.3, 105], [0.3, -100], [0.3, 95], [0.28, -45], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.22, 1.04, -50, [[0.26, 45], [0.3, -100], [0.3, 105], [0.3, -100], [0.3, 95], [0.28, -45], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), up ? w * 1.4 : w); // (a phone: one long diagonal, as wide as the others look) (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
@@ -510,18 +510,19 @@ function sceneAt(s, y) {
     // (the camera is drawn into the canvas itself — the line stays sharp however close we go)
     s.cam.style.transform = 'none';
     s.el.style.opacity = y > 0.02 ? 1 : 0;
-    const sw = clamp((y - 3.04) / 0.62); // (at the end the line swells, wider and wider, until it is the next page)
+    const sw = clamp((y - 3.04) / (mob ? 0.56 : 0.46)); // (at the end the line swells, wider and wider, until it is the next page)
     const key = sw.toFixed(4) + '|' + f + '|' + sc.toFixed(4) + '|' + tx.toFixed(1) + '|' + ty.toFixed(1) + '|' + RX.toFixed(1) + '|' + lg;
     if (key !== s.lastF) {
       s.lastF = key; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
       const r = sc / sc0, T0x = E.x - sc0 * Ps.x, T0y = E.y - sc0 * Ps.y;
       // our line, coming in from the left: a straight run up to where the logo ends (it reaches far off screen, so it never shows a cut end)
-      const a0 = S.pts[Math.max(0, ML.indexAt(S, Ls) - 6)], al = Math.hypot(Ps.x - a0.x, Ps.y - a0.y) || 1, ux = a0 === Ps ? 1 : (Ps.x - a0.x) / al, uy = a0 === Ps ? 0 : (Ps.y - a0.y) / al, // (the run carries on the line's own direction: no step where they meet)
+      const a0 = S.pts[Math.max(0, ML.indexAt(S, Ls) - 6)], al = Math.hypot(Ps.x - a0.x, Ps.y - a0.y) || 1, ux = !mob || a0 === Ps ? 1 : (Ps.x - a0.x) / al, uy = !mob || a0 === Ps ? 0 : (Ps.y - a0.y) / al, // (desktop: the level run, as it was) // (the run carries on the line's own direction: no step where they meet)
         X = (I.box.width / sc0) * 1.2 + VW * 4 / sc0, hw = S.w / 2;
       c.save();
       if (RX < 1e5) { c.setTransform(s.pr, 0, 0, s.pr, 0, 0); c.beginPath(); c.rect(-50, -1e4, RX + 50, 2e4); c.clip(); }
       c.setTransform(s.pr * sc, 0, 0, s.pr * sc, s.pr * tx, s.pr * ty); c.fillStyle = s.lc; c.beginPath();
-      { const kq = Math.min(S.Q.length - 1, ML.indexAt(S, Ls) + 2), pe = S.pts[kq], A0 = S.A ? null : null; void A0; const { L: EL, R: ER } = (() => { const q = S.Q[kq]; const a = q[0], b = q[3], d0 = (a[0] - pe.x) * -uy + (a[1] - pe.y) * ux; return d0 < 0 ? { L: a, R: b } : { L: b, R: a }; })();
+      if (!mob) { c.moveTo(Ps.x + ux * 2 - uy * hw, Ps.y + uy * 2 + ux * hw); c.lineTo(Ps.x + ux * 2 + uy * hw, Ps.y + uy * 2 - ux * hw); c.lineTo(Ps.x - ux * X + uy * hw, Ps.y - uy * X - ux * hw); c.lineTo(Ps.x - ux * X - uy * hw, Ps.y - uy * X + ux * hw); c.fill(); }
+      else { const kq = Math.min(S.Q.length - 1, ML.indexAt(S, Ls) + 2), pe = S.pts[kq], A0 = S.A ? null : null; void A0; const { L: EL, R: ER } = (() => { const q = S.Q[kq]; const a = q[0], b = q[3], d0 = (a[0] - pe.x) * -uy + (a[1] - pe.y) * ux; return d0 < 0 ? { L: a, R: b } : { L: b, R: a }; })();
         // (the run takes the line's own edges where they meet, so it is exactly as thick as the marker there: no step)
         c.moveTo(EL[0], EL[1]); c.lineTo(ER[0], ER[1]); c.lineTo(ER[0] - ux * X, ER[1] - uy * X); c.lineTo(EL[0] - ux * X, EL[1] - uy * X); c.closePath(); c.fill(); }
       c.restore();
@@ -591,7 +592,7 @@ function sceneAt(s, y) {
     if (s.rocket) { // the rocket on the tip of its trail, flying the way the line goes (round the loop too)
       const R0 = s.rocket, n = S.pts.length - 1, j = Math.max(1, Math.min(n, Math.round(f * n))), A = S.pts[Math.max(0, j - 7)], B = S.pts[Math.min(n, j + 1)];
       const a0 = Math.atan2(B.y - A.y, B.x - A.x), q = S.pts[j], z = R0.z, e = S.fR ? smooth(clamp((f - S.fR) / 0.1)) : smooth(clamp((f - 0.01) / 0.08));
-      const a = S.fR ? S.dirA : a0, gp = mob ? 0.5 : 0.36, cx = q.x + Math.cos(a) * z * gp, cy = q.y + Math.sin(a) * z * gp; // (a phone: the line stops a little short and the rocket flies clear of it, a small even gap) // (a phone: it flies one steady way, no spin)
+      const a = S.fR ? S.dirA : a0, gp = mob ? 0.5 : 0.5, cx = q.x + Math.cos(a) * z * gp, cy = q.y + Math.sin(a) * z * gp; // (a phone: the line stops a little short and the rocket flies clear of it, a small even gap) // (a phone: it flies one steady way, no spin)
       const bz = smooth(clamp((f - 0.9) / 0.1)); // (it arrives: three quick marks at its nose, drawn on the rocket itself)
       if (R0.nose && bz !== R0.bz) { R0.bz = bz; R0.nose.forEach((p) => p.setAttribute('d', p.mk(bz))); }
       void fresh;
@@ -667,10 +668,10 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.5, 2.75], midM: true, s: 1.25, sM: 1.55, d: 0.75, k: 1, r: -8 },
   { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [0.8, 0.31], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
   { sel: '.copy--brand .ln > span', selM: '.now .mk', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, w: 6.6, atM: [0.21, 1.57], d: 0.7, k: 0.8, r: -14 }, // (a phone: under "For now.", just touching the bottom left of its loop) // (with the phone: at its lower left, under "everyone")
-  { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 11, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
+  { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 8, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.7, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.48, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
