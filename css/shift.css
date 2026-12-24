@@ -10,7 +10,7 @@
   --aqua: #3ddbd0; --blue: #4f6bff; --violet: #9b6bff; --pink: #ff5fa8; --peach: #ff9e6e;
   --display: "Unbounded", system-ui, sans-serif;
   --mono: "DM Mono", ui-monospace, monospace;
-  --edge: max(clamp(18px, 4.4vw, 64px), calc((100vw - 1520px) / 2 + 64px));
+  --edge: max(clamp(18px, 7vw, 120px), calc((100vw - 1520px) / 2 + 120px)); /* (a generous left margin: the words sit in from the edge, lined up with the logo in the bar) */
   --big: clamp(30px, min(7vw, 11vh), 120px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-fg: var(--ink); --nav-bg: var(--grey);
@@ -270,3 +270,5 @@ b, em { font-weight: 700; }
 @media (max-width: 760px) { .cue { bottom: 9%; } } /* (a phone: up, clear of the browser's bar) */
 
 html, body { overflow-x: clip; } /* (nothing can widen the page or let it slide sideways: every section sits square on the screen) */
+
+.nav { left: calc(var(--edge) - clamp(14px, 1.4vw, 20px)); right: calc(var(--edge) - clamp(14px, 1.4vw, 20px)); } /* (the logo in the bar lines up with the words below it) */
