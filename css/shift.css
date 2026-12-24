@@ -172,7 +172,7 @@ b, em { font-weight: 700; }
   #contact-title b::before { content: '\A'; white-space: pre; } /* ("shy." on its own line, with room beside it) */
   .push { font-size: 1.3em; margin-left: 1.1em; }
   .shift { font-size: clamp(48px, 16vw, 120px); }
-  .copy--shift { transform-origin: 0 50%; rotate: calc(var(--o, 0) * -8deg); } /* (a phone: once it is cut, the whole sentence leans a little) */
+  .copy--shift { text-align: center; transform-origin: 50% 50%; rotate: calc(var(--o, 0) * -8deg); } /* (a phone: once it is cut, the whole sentence leans a little) */
   .beats { font-size: clamp(26px, 8.6vw, 50px); gap: .95em; transform: translateY(-50%); }
   .copy--brand { font-size: min(var(--big), 10.6vw); } /* ("scrolls past." rolls on one line) */
 
