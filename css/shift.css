@@ -163,14 +163,15 @@ b, em { font-weight: 700; }
   .finale { display: block; min-height: 0; }
   .end { padding-top: clamp(90px, 14vh, 130px); }
   .end .sec__title { font-size: var(--big); }
-  :root { --big: clamp(28px, 10vw, 46px); }
+  :root { --big: clamp(32px, 12.6vw, 60px); } /* (on a phone the words are big, over as many lines as they need) */
   .nav { left: 12px; right: 12px; padding: 6px 6px 6px 14px; border-radius: 12px; }
   .nav__cta { padding: 9px 12px 10px; font-size: 12px; border-radius: 8px; }
   .copy--launch { top: 26vh; }
   .copy--push { top: 24vh; }
   .push { font-size: 1.3em; margin-left: 1.1em; }
   .shift { font-size: clamp(48px, 16vw, 120px); }
-  .beats { font-size: clamp(26px, 9vw, 56px); gap: .75em; }
+  .beats { font-size: clamp(28px, 10.2vw, 60px); gap: .75em; }
+  .copy--brand { font-size: min(var(--big), 10.6vw); } /* ("scrolls past." rolls on one line) */
 
   .pill { font-size: 13px; }
   .pill--buzz { font-size: 16px; }
@@ -228,7 +229,7 @@ b, em { font-weight: 700; }
   .clients { min-height: 0; padding: clamp(100px, 16vh, 140px) var(--edge) clamp(80px, 12vh, 110px); }
   .clients .sec__title { font-size: var(--big); margin-bottom: clamp(40px, 7vh, 64px); }
   .clients .sec__title .ln { display: block; }
-  .clients .sec__title .ln + .ln { margin-left: 0; }
+  .clients .sec__title .ln + .ln { margin-left: 0; margin-top: .3em; } /* (room for the line under "created") */
   .end { min-height: 0; padding-top: clamp(100px, 16vh, 140px); }
   .end .sec__title { font-size: var(--big); }
 }

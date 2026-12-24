@@ -100,7 +100,10 @@
       [pts[0], pts[pts.length - 1]].forEach((e, side) => { let best = Infinity; samp.forEach((o, j) => { if (j === i) return; o.forEach((q) => { best = Math.min(best, Math.hypot(q[0] - e[0], q[1] - e[1])); }); });
         if (best < w * 0.9) exts[i] |= side ? 2 : 1; }); });
     } catch (err) { /* (never let a drawing stop the page) */ }
-    s += `<g class="dd__ink" fill="${line}">${subs.map((d, i) => `<path d="${marker(d, w, i * 1.7 + id.length, exts[i])}"/>`).join('')}`;
+    // one drawing: the line itself is one even stroke with sharp corners and straight ends (a line that meets another stops
+    // on its centre, so nothing pokes out of it); over it, the marker's own breathing, never narrower than the stroke under it
+    void exts;
+    s += `<g class="dd__ink" fill="${line}"><g fill="none" stroke="${line}" stroke-width="${(w * 0.9).toFixed(2)}" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt">${subs.map((d) => `<path d="${d}"/>`).join('')}</g>${subs.map((d, i) => `<path d="${marker(d, w, i * 1.7 + id.length, 0)}"/>`).join('')}`;
     s += dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
     return s + '</g></svg>';
   }

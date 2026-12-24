@@ -101,7 +101,7 @@ function writeLine(s) {
   let D;
   if (mob) { // a phone: the loop hangs below, after the words
     const wd = VW * 0.3, cx = VW * 0.68;
-    D = [[-w * 3, y + VH * 0.02], [x0 - w * 0.6, y + VH * 0.006], [(x0 + x1) / 2, y - VH * 0.004], [x1, y - VH * 0.01], [VW + w * 3, y - VH * 0.05]]; // (a phone: no room for the loop, the line runs on out)
+    D = []; for (let k = 0; k <= 48; k++) { const t = k / 48; D.push([lerp(-w * 3, VW + w * 3, t), y + VH * (0.018 - 0.05 * t * t) + VH * 0.006 * Math.sin(Math.PI * t)]); } // (a phone: one smooth, even sweep, rising gently to the right; no corners)
   } else {
     const wd = Math.min(VH * 0.36, (VW - x1) * 0.62), cx = x1 + wd * 0.62;
     D = [[-w * 3, y + VH * 0.035], [x0 - w * 0.6, y + VH * 0.01], [(x0 + x1) / 2, y - VH * 0.006], [x1, y - VH * 0.012], ...ML.ell2(cx, y - VH * 0.012, wd, wd * 1.12), [VW + w * 3, y - VH * 0.07]];
@@ -134,14 +134,14 @@ function lineFor(s) {
     const sx = clamp(s0 + dx, 60, VW - 80), E = [r.l - w * 0.2 + dx, r.b + w * 1.4];
     // then on under the word and up, beside it: the line is the rocket's trail, and the rocket rides its tip
     const z0 = mob ? clamp(VW * 0.26, 84, 116) : clamp(Math.min(VW, VH * 1.6) * 0.13, 110, 210) * 1.35, l1 = rectOf($('.copy--launch .ln > span', s.el));
-    const zR = Math.max(56, Math.min(z0, VW - r.r - w * 0.4 - 6)), ang = -52 * Math.PI / 180, dir = [Math.cos(ang), Math.sin(ang)];
-    const Cx = l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = side ? r.t + r.h * 0.2 : r.b + zR * 0.32; // (no room beside the first line: beside "launch.", a little low)
+    const zR = mob ? clamp(VW * 0.3, 96, 132) : Math.max(56, Math.min(z0, VW - r.r - w * 0.4 - 6)), ang = -52 * Math.PI / 180, dir = [Math.cos(ang), Math.sin(ang)];
+    const Cx = mob ? VW - zR * 0.78 : l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = mob ? r.b + zR * 0.95 : side ? r.t + r.h * 0.2 : r.b + zR * 0.32; // (on a phone: under the words, at the right, with room for its marks) // (no room beside the first line: beside "launch.", a little low)
     const T = [Cx - dir[0] * zR * 0.36, Cy - dir[1] * zR * 0.36];
     // in from the lower left, a soft wave under the words, one tall curl of its own (a drop, not our round loop), then up to the rocket
-    const y0 = Math.max(r.b + VH * 0.2, VH * (mob ? 0.8 : 0.84)), lh = Math.min(VH * 0.24, y0 - r.b - w * 2), lx = clamp(lerp(r.r, T[0], mob ? 0.3 : 0.42), VW * 0.3, VW - lh * 0.9), lb = lh * 0.42;
+    const y0 = Math.max(r.b + VH * 0.2, VH * (mob ? 0.86 : 0.84)), lh = mob ? Math.min(VH * 0.2, y0 - T[1] - w * 3) : Math.min(VH * 0.24, y0 - r.b - w * 2), lx = mob ? VW * 0.34 : clamp(lerp(r.r, T[0], 0.42), VW * 0.3, VW - lh * 0.9), lb = lh * 0.42;
     const curl = []; for (let k = 0; k <= 36; k++) { const th = (k / 36) * Math.PI * 2, sx2 = lx + lb * 0.55 * (th / Math.PI - 1) + lb * Math.sin(th) * 0.95, sy2 = y0 - lh * (1 - Math.cos(th)) / 2 * (1 + 0.18 * Math.sin(th)); curl.push([sx2, sy2]); }
     const D = [[-w * 3, VH + w * 2], [VW * 0.1, VH * 0.97 - (VH - y0) * 0.3], [lerp(VW * 0.1, lx, 0.45), y0 - VH * 0.035], [lx - lb * 1.25, y0 + VH * 0.01], ...curl.slice(1, -1),
-      [lx + lb * 1.35, y0 - VH * 0.015], [lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)], [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
+      [lx + lb * 1.35, y0 - VH * 0.015], ...(mob ? [[lerp(lx, T[0], 0.72), y0 - VH * 0.03], [T[0] - zR * 0.05, lerp(y0, T[1], 0.5)]] : [[lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)]]), [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
     const S = ML.stroke(D, w * 1.15); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S;
   }
   if (s.line === 'smear') { // the mark "a push." leaves as it is shoved in
@@ -240,13 +240,13 @@ function capsBuild(s) {
   const loopDn = (cx, cy, r, ax = 1, ay = 1.1) => ML.ell2(cx * VW, cy * VH, r * m * ax, r * m * ay, true).map(([x, y]) => W(x, y)); // (hangs down from the line)
   const pw = (fx, fy, hd, plan) => pen(fx * VW, fy * VH, hd, plan).map(([x, y]) => W(x, y));
   const more = up ? [
-    { c: COL.violet, tc: '#fff', D: pw(-0.2, 0.36, 25, [[0.35, -10], [0.5, 140], [0.6, 210], [0.4, -70], [0.4, 60], [1.6, -20]]) },
+    { c: COL.violet, tc: '#fff', D: pw(1.2, 0.97, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
   ] : [
     { c: COL.violet, tc: '#fff', D: pw(0.49, 0.07, 75, [[0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from the top, a loose loop turning the other way, then a long swing off)
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.25, 0.44, 12, [[0.45, 8], [0.4, 15], [0.6, 200], [0.55, 135], [0.3, -40], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.25, 0.42, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), w); // (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
@@ -256,7 +256,6 @@ function capsBuild(s) {
   // the others at other angles; no words, only see-through ink, so the coloured ribbons stay in front)
   const thin = up ? [
     { c: COL.ink, a: 0.08, D: pw(0.1, 1.08, -75, [[0.4, 25], [0.6, 150], [0.6, 195], [0.4, -40], [0.5, 60], [1.4, -10]]) },
-    { c: COL.ink, a: 0.06, D: pw(1.1, 0.05, 160, [[0.4, -30], [0.6, -60], [0.5, 80], [1.6, 0]]) },
     { c: COL.ink, a: 0.06, D: pw(-0.1, 0.62, 10, [[0.4, -40], [0.5, 70], [0.6, -50], [1.4, 0]]) },
   ] : [
     { c: COL.ink, a: 0.08, D: pw(0.03, 1.1, -72, [[0.3, 20], [0.55, 150], [0.6, 195], [0.4, -50], [0.5, 50], [1.4, -10]]) },
@@ -466,12 +465,14 @@ function sceneAt(s, y) {
       s.lastF = key; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height);
       const r = sc / sc0, T0x = E.x - sc0 * Ps.x, T0y = E.y - sc0 * Ps.y;
       // our line, coming in from the left: a straight run up to where the logo ends (it reaches far off screen, so it never shows a cut end)
-      const a0 = S.pts[Math.max(0, ML.indexAt(S, Ls) - 6)], ux = 1, uy = 0, X = (I.box.width / sc0) * 1.2 + VW * 4 / sc0, hw = S.w / 2;
+      const a0 = S.pts[Math.max(0, ML.indexAt(S, Ls) - 6)], al = Math.hypot(Ps.x - a0.x, Ps.y - a0.y) || 1, ux = a0 === Ps ? 1 : (Ps.x - a0.x) / al, uy = a0 === Ps ? 0 : (Ps.y - a0.y) / al, // (the run carries on the line's own direction: no step where they meet)
+        X = (I.box.width / sc0) * 1.2 + VW * 4 / sc0, hw = S.w / 2;
       c.save();
       if (RX < 1e5) { c.setTransform(s.pr, 0, 0, s.pr, 0, 0); c.beginPath(); c.rect(-50, -1e4, RX + 50, 2e4); c.clip(); }
       c.setTransform(s.pr * sc, 0, 0, s.pr * sc, s.pr * tx, s.pr * ty); c.fillStyle = s.lc; c.beginPath();
-      c.moveTo(Ps.x + ux * 2 - uy * hw, Ps.y + uy * 2 + ux * hw); c.lineTo(Ps.x + ux * 2 + uy * hw, Ps.y + uy * 2 - ux * hw);
-      c.lineTo(Ps.x - ux * X + uy * hw, Ps.y - uy * X - ux * hw); c.lineTo(Ps.x - ux * X - uy * hw, Ps.y - uy * X + ux * hw); c.fill();
+      { const kq = Math.min(S.Q.length - 1, ML.indexAt(S, Ls) + 2), pe = S.pts[kq], A0 = S.A ? null : null; void A0; const { L: EL, R: ER } = (() => { const q = S.Q[kq]; const a = q[0], b = q[3], d0 = (a[0] - pe.x) * -uy + (a[1] - pe.y) * ux; return d0 < 0 ? { L: a, R: b } : { L: b, R: a }; })();
+        // (the run takes the line's own edges where they meet, so it is exactly as thick as the marker there: no step)
+        c.moveTo(EL[0], EL[1]); c.lineTo(ER[0], ER[1]); c.lineTo(ER[0] - ux * X, ER[1] - uy * X); c.lineTo(EL[0] - ux * X, EL[1] - uy * X); c.closePath(); c.fill(); }
       c.restore();
       if (lg > 0) { // the logo, on the same camera: each letter folds down into the line as it passes
         c.fillStyle = I.col;
@@ -604,13 +605,13 @@ function buildInk() {
 const DD = window.MoveoDoodles, DP = DD ? DD.PAIRS : [];
 const DOODS = [ // (each one says something about its words; rot: its own tilt; fly: where it comes from, in its own sizes, as the scene scrolls)
   { sel: '.launch', id: 'rocket', p: 9, at: [1, 1], atM: [1, 1], tip: true, k: 1.2 }, // (heading for the scribble, closer with every bit of scroll)
-  { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.72, 2.3], s: 1.25, d: 0.75, k: 1, r: -8 },
+  { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.8, 1.75], s: 1.25, d: 0.75, k: 1, r: -8 },
   { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [1.5, 0.95], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
   { sel: '.copy--brand .ln > span', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, atM: [1.3, 1.5], d: 0.7, k: 0.8, r: -14 }, // (with the phone: at its lower left, under "everyone")
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.12, -1.1], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.82, 1.8], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'chat', p: 0, at: [1.6, 0.82], atM: [1.4, 1.66], s: 0.95, d: 0.9, k: 1.5, r: 8, rot: 22 },
+  { sel: '#contact-title b', id: 'chat', p: 0, at: [1.6, 0.82], atM: [2.55, 0.42], s: 0.95, d: 0.9, k: 1.5, r: 8, rot: 22 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
