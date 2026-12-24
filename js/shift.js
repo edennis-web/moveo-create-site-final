@@ -562,7 +562,7 @@ function sceneAt(s, y) {
   if (s.beats) { // one word at a time, in the middle of the screen; each one's stroke drawn under it
     const W = [[0.35, 0.9], [1.02, 1.5], [1.62, 9]], ops = [];
     s.parts.filter((p) => p.a === 'beat').forEach((p, i) => {
-      const a = out3(clamp((u - W[i][0]) / 0.33)), z = 0; // (each stays once it has come)
+      const a = out3(clamp((u - W[i][0] + 0.12) / 0.22)), z = 0; // (each word is in before its stroke starts, and going back the stroke is gone before its word fades: the word always lies over its stroke) // (each stays once it has come)
       p.el.style.transform = `translateY(${((1 - a) * 0.45 - z * 0.35).toFixed(3)}em)`;
       p.el.style.opacity = ops[i] = (a * (1 - z)).toFixed(3);
     });
@@ -575,7 +575,7 @@ function sceneAt(s, y) {
     if (key === s.lastF) return; s.lastF = key;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, VW, VH);
     if (y >= CAP.t0) return; // (the pen sits in the camera: it moves with it)
-    S.forEach((L, i) => { if (+ops[i] <= 0) return; c.globalAlpha = +ops[i]; c.fillStyle = L.c; ML.fill(c, L, clamp((u - W[i][0] - 0.04) / 0.34) * L.Q.length); });
+    S.forEach((L, i) => { const g = clamp((u - W[i][0] - 0.1) / 0.28); if (g <= 0 || +ops[i] <= 0) return; c.globalAlpha = +ops[i]; c.fillStyle = L.c; ML.fill(c, L, g * L.Q.length); });
     c.globalAlpha = 1;
     return;
   }
