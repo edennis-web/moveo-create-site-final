@@ -340,7 +340,7 @@ function finish(out, B, K, Fw, C, w, fs) {
     let n = 0; S.wid = [...S.text].map((ch) => (ch === '✦' ? (n++, -1) : n));
     S.dir = k % 2 ? -1 : 1; S.sp = 0.55 + ((k * 0.37) % 0.45);
   });
-  return { S: out, B, K, Fw, C, w, fs };
+  return { S: out, B, K, Fw, C, w, fs, BS: (scenes.find((q) => q.beats) || {}).S };
 }
 function spark(c, x, y, r) { // our spark: four soft points
   c.beginPath(); c.moveTo(x, y - r);
@@ -370,7 +370,23 @@ function capsDraw(s, y) {
   P.S.forEach((S, k) => { if (S.mk && Math.abs(S.zb - zl) > 0.003) { const N = S.mk(zl); N.text = S.text; N.wid = S.wid; N.dir = S.dir; N.sp = S.sp; tightOf(N, P.w); P.S[k] = N; } });
   if (P.G) for (const S of P.G) { const e = smooth(clamp((y - S.d[0]) / S.d[1])), b = lerp(0, S.Q.length, e); if (b < 1) continue; c.globalAlpha = S.al * (1 - smooth(clamp(d / 0.4))); c.fillStyle = S.c; fillRange(c, S, 0, b); }
   c.globalAlpha = 1;
+  // (the hand-over: the beats' own strokes melt into the ribbons they become while the camera starts to move, the two blended
+  //  as one shape of one colour, so no edge, end or thickness jumps, either way)
+  const hx = smooth(clamp((y - CAP.t0) / 0.34)), HO = hx < 1 && P.BS ? P.S.slice(0, P.BS.length) : [];
+  if (HO.length) {
+    const xf = s.xf || (s.xf = document.createElement('canvas')); if (xf.width !== s.scrib.width || xf.height !== s.scrib.height) { xf.width = s.scrib.width; xf.height = s.scrib.height; }
+    const xc = xf.getContext('2d'), M = c.getTransform();
+    HO.forEach((S, i) => {
+      const e = smooth(clamp((y - S.d[0]) / S.d[1])), a = lerp(S.a, 0, e), b = lerp(S.b, S.Q.length, e);
+      xc.setTransform(1, 0, 0, 1, 0, 0); xc.clearRect(0, 0, xf.width, xf.height); xc.setTransform(M); xc.globalCompositeOperation = 'lighter'; xc.fillStyle = S.c;
+      if (hx > 0 && b - a >= 1) { xc.globalAlpha = hx; fillRange(xc, S, a, b); }
+      xc.globalAlpha = 1 - hx; ML.fill(xc, P.BS[i]);
+      xc.globalCompositeOperation = 'source-over'; xc.globalAlpha = 1;
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(xf, 0, 0); c.restore();
+    });
+  }
   for (const S of [...P.S, P.B]) {
+    if (HO.includes(S)) continue;
     const e = smooth(clamp((y - S.d[0]) / S.d[1])), a = lerp(S.a, 0, e), b = lerp(S.b, S.Q.length, e);
     if (b - a < 1) continue;
     const fc = S.blk && d > 0.78 ? mixHex(COL.ink, COL.grey, smooth(clamp((d - 0.78) / 0.2))) : S.c; // (inside the black one is the next page)
@@ -676,7 +692,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 13, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.6, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.75, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -957,7 +973,7 @@ function tweenTo(y, quick) {
   }
   const toLaunch = !quick && Math.abs((y - stageTop) / VH - 4.95) < 0.02 && y > from; // (the rocket's rise: same path, just slower)
   const beats3 = !quick && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
-  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000), t0 = performance.now();
+  const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000) * (beats3 ? 0.8 : 1), t0 = performance.now(); // (from SHIFT on to the three words: a little quicker)
   const going = tween && tween.v > 0.02; // (already moving: carry on, easing only into the stop)
   const ease = going ? (t) => Math.sin(Math.PI * t / 2) : (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const me = tween = { to: y };
