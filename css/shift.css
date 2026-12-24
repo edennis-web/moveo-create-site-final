@@ -275,14 +275,8 @@ html, body { overflow-x: clip; } /* (nothing can widen the page or let it slide 
 
 .sec__title { position: relative; z-index: 1; } /* (the words lie over their own underline) */
 
-/* the pointer (js/cursor.js): our marker, straight ends; only with a real mouse */
-.cursor { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; overflow: visible; opacity: 0; transition: opacity .2s; }
-.cursor.on { opacity: 1; }
-.cursor.off .cursor__loop { opacity: 0; }
-.cursor path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
-.cursor__loop { stroke: rgba(255, 255, 255, .72); stroke-width: 4.2px; filter: drop-shadow(0 0 .8px rgba(17, 17, 17, .38)); transition: opacity .15s, stroke .25s; will-change: transform; }
-.cursor__ring { opacity: 0; transition: opacity .18s; }
-.cursor__ring.on { opacity: 1; transition: none; }
+/* the pointer (js/cursor.js): the tip of our marker, its trail and the loop round buttons; only with a real mouse */
+.cursor { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; }
 @media (hover: hover) and (pointer: fine) {
   .has-cursor, .has-cursor body, .has-cursor a, .has-cursor button, .has-cursor [role="button"], .has-cursor summary, .has-cursor label { cursor: none; }
   .has-cursor input, .has-cursor textarea, .has-cursor select, .has-cursor [contenteditable="true"] { cursor: text; }
