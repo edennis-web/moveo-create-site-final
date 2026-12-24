@@ -119,10 +119,23 @@ function drawWords(c, S, drawn, col) {
   for (const q of S.chars) {
     if (q.L + S.fs * 0.3 > drawn) break;
     const i = ML.indexAt(S, q.L), a = P[Math.max(0, i - 2)], b = P[Math.min(n, i + 2)];
-    c.save(); c.translate(P[i].x, P[i].y); c.rotate(Math.atan2(b.y - a.y, b.x - a.x)); c.fillText(q.ch, 0, dy); c.restore();
+    c.save(); c.translate(P[i].x, P[i].y); c.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+    if (mob) { const sp = sprite(S, q.ch, c.fillStyle); if (sp) c.drawImage(sp.cv, -sp.w / 2, dy - sp.base, sp.w, sp.h); } else c.fillText(q.ch, 0, dy);
+    c.restore();
   }
 }
 
+/* (a phone: each letter is drawn once, sharp, as a small picture, and the picture is scaled with the camera. Phone browsers
+   draw zoomed text in whole-pixel sizes, so text drawn live grows in little jumps; a picture grows smoothly) */
+function sprite(S, ch, col) {
+  if (ch === ' ') return null;
+  S.spr = S.spr || {}; const k = ch + col; if (S.spr[k]) return S.spr[k];
+  const R = Math.min(devicePixelRatio || 1, 3) * 1.6, fs = S.fs, cv = document.createElement('canvas'), x = cv.getContext('2d');
+  x.font = `400 ${fs}px "DM Mono", ui-monospace, monospace`; const w = x.measureText(ch).width + fs * 0.4, h = fs * 1.6, base = fs * 1.15;
+  cv.width = Math.ceil(w * R); cv.height = Math.ceil(h * R); x.scale(R, R);
+  x.font = `400 ${fs}px "DM Mono", ui-monospace, monospace`; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(ch, w / 2, base);
+  return (S.spr[k] = { cv, w, h, base });
+}
 /* ------------------------------------------------ the other scenes' lines, laid out around their words */
 function lineFor(s) {
   if (s.line === 'write') return writeLine(s);
