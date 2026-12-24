@@ -43,7 +43,11 @@ const scenes = $$('.scene', stage).map((el, n) => {
   return s;
 });
 let VW = innerWidth, VH = innerHeight, dpr = 1, stageTop = 0, mob = false;
-const rectOf = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+/* a word's box, the same on every browser: only the pieces that hold letters. (A word that starts on a new line also has an
+   empty piece at the end of the line before: Chrome leaves it out of the box, Safari counts it, and the box grows wide) */
+const boxOf = (el) => { const rs = [...el.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5); if (!rs.length) return el.getBoundingClientRect();
+  const l = Math.min(...rs.map((q) => q.left)), t = Math.min(...rs.map((q) => q.top)), r = Math.max(...rs.map((q) => q.right)), b = Math.max(...rs.map((q) => q.bottom)); return { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }; };
+const rectOf = (el) => { const b = boxOf(el); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
 const lineW = () => clamp(Math.min(VW, VH) * 0.03, 15, 27);
 
 /* ------------------------------------------------ the cut between scenes (as in the first version): one huge marker
@@ -637,7 +641,7 @@ function buildInk() {
   root.classList.add('measuring');
   const jobs = $$('[data-ink]').map((el) => {
     const host = el.closest('.cam') || el.closest('.sec');
-    const hr = host.getBoundingClientRect(), br = el.getBoundingClientRect();
+    const hr = host.getBoundingClientRect(), br = boxOf(el);
     const r = { l: br.left - hr.left, r: br.right - hr.left, t: br.top - hr.top, b: br.bottom - hr.top }; r.w = r.r - r.l; r.h = r.b - r.t;
     if (el.dataset.ink === 'under') { const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; el.appendChild(sp); r.bl = sp.getBoundingClientRect().bottom - hr.top; sp.remove(); }
     return { el, host, r };
@@ -671,7 +675,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 13, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.4, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.47, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -682,7 +686,7 @@ function buildDood() {
   const jobs = DOODS.map((q) => {
     const el = $((mob && q.selM) || q.sel); if (!el || (mob && q.atM === false)) return null;
     const host = el.closest('.cam') || el.closest('.sec'); if (!host) return null;
-    const hr = host.getBoundingClientRect(), br = el.getBoundingClientRect();
+    const hr = host.getBoundingClientRect(), br = boxOf(el);
     if (q.mid) { // (between the heading and the form: beside the words, a little low)
       const z = sz * (q.s || 1), tR = Math.max(...$$('.ln > span', el).map((e) => e.getBoundingClientRect().right)), tB = br.bottom, fr = $('.contact').getBoundingClientRect();
       const side = fr.left > tR + z * 0.7, cx = side ? (tR + fr.left) / 2 : Math.min(hr.right - z * 0.62, tR + z * 0.75), cy = side ? fr.top + fr.height * 0.6 : tB - z * 0.42;
@@ -690,6 +694,7 @@ function buildDood() {
     }
     const z = sz * ((mob && q.sM) || q.s || 1), at = (mob && q.atM) || q.at, x = mob && q.midM ? (hr.width - z) / 2 : clamp(br.left - hr.left + br.width * at[0] - z / 2, 6, hr.width - z - 6), // (midM: in the middle of a phone screen)
       y = br.top - hr.top + br.height * at[1] - z / 2;
+    if (q.id === 'planeL' && !mob) { const f = $('.contact'); if (f) { const fl = f.getBoundingClientRect().left - hr.left, tr = br.right - hr.left; if (fl - tr < z * 1.2) return { q, host, x: br.left - hr.left + br.width * 0.6 - z / 2, y: br.bottom - hr.top - z * 0.12, z }; return { q, host, x: Math.max(tr + z * 0.08, Math.min(x, fl - z * 1.1)), y, z }; } } // (on any width it stays beside "shy.", never over the form; with no room beside it, just under it)
     return { q, host, x, y, z };
   }).filter(Boolean);
   root.classList.remove('measuring');
