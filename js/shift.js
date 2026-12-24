@@ -114,12 +114,12 @@ function writeLine(s) {
   return S;
 }
 function drawWords(c, S, drawn, col) {
-  c.font = `400 ${S.fs}px "DM Mono", ui-monospace, monospace`; c.fillStyle = col || '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const P = S.pts, n = P.length - 1;
+  c.font = `400 ${S.fs}px "DM Mono", ui-monospace, monospace`; c.fillStyle = col || '#ffffff'; c.textAlign = 'center'; c.textBaseline = mob ? 'alphabetic' : 'middle';
+  const P = S.pts, n = P.length - 1, dy = mob ? (S.xh || (S.xh = c.measureText('x').actualBoundingBoxAscent || S.fs * 0.5)) / 2 : S.fs * 0.04; // (a phone: the small letters sit exactly on the middle of the line, measured, the same on every browser)
   for (const q of S.chars) {
     if (q.L + S.fs * 0.3 > drawn) break;
     const i = ML.indexAt(S, q.L), a = P[Math.max(0, i - 2)], b = P[Math.min(n, i + 2)];
-    c.save(); c.translate(P[i].x, P[i].y + S.fs * 0.04); c.rotate(Math.atan2(b.y - a.y, b.x - a.x)); c.fillText(q.ch, 0, 0); c.restore();
+    c.save(); c.translate(P[i].x, P[i].y); c.rotate(Math.atan2(b.y - a.y, b.x - a.x)); c.fillText(q.ch, 0, dy); c.restore();
   }
 }
 
