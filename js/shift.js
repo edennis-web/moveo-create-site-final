@@ -954,6 +954,7 @@ if (!reduced) {
 const PACE = [0.6, 0.5, 0.42, 0.36, 0.3, 0.5, 0.45, 0.42]; // (per scene, in order)
 function paceAt(px) {
   const y = (px - stageTop) / VH;
+  if (fastSpin && y < 11.65) return 2.4; // (from SHIFT on: its turn and the cut into blue go quickly, the words keep their time)
   if (y > STAGE_LEN + 0.05) return 1.1; // (the page after the story: a plain, easy scroll)
   if (mob && y < 3.0) return 2.3; // (a phone: the whole first line at one even pace, no change of speed on the way, and not slow)
   if (y < 0.75) return 0.3; // (out of the logo: quick, but not too quick)
@@ -963,14 +964,16 @@ function paceAt(px) {
   return v;
 }
 /* a timed, eased move (for the keys and the links): longer moves take a little longer */
-let tween = null, tweenDir = 1;
+let tween = null, tweenDir = 1, fastSpin = false;
 function tweenTo(y, quick) {
   gliding = false; tweenDir = y < scrollY ? -1 : 1;
   const from = scrollY, N = 160, T = [0];
+  fastSpin = !quick && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3;
   for (let k = 1; k <= N; k++) { // (the time each bit of the way takes, by its pace)
     const p = from + (y - from) * ((k - 0.5) / N);
     T.push(T[k - 1] + Math.abs(y - from) / N / VH / (quick ? 3 : paceAt(p)));
   }
+  fastSpin = false;
   const toLaunch = !quick && Math.abs((y - stageTop) / VH - 4.95) < 0.02 && y > from; // (the rocket's rise: same path, just slower)
   const beats3 = !quick && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
   const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000) * (beats3 ? 0.6 : 1), t0 = performance.now(); // (from SHIFT on to the three words: a little quicker)
