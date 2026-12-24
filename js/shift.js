@@ -863,7 +863,7 @@ function glideTo(y) { target = clamp(y, 0, maxY()); if (!gliding) { cur = scroll
    scene stands complete to the next one; from the clients on, the page scrolls freely as usual */
 const REST = [0, 3.0, 4.95, 6.45, 8.45, 10.2, 12.3, 12.95, 13.55, 15.05, 15.8]; // (in screens of scroll, where each scene stands complete)
 const stops = () => {
-  const A = [...REST.filter((r) => !(mob && (r === 12.3 || r === 12.95))).map((r) => stageTop + r * VH), // (a phone: the three come one after another in one scroll)
+  const A = [...REST.filter((r) => r !== 12.3 && r !== 12.95).map((r) => stageTop + r * VH), // (a phone: the three come one after another in one scroll)
     ...$$('.sec').map((s) => s.offsetTop), maxY()].map((v) => Math.min(Math.round(v), maxY())).sort((x, y) => x - y), out = [];
   A.forEach((v, i) => { if (i && v - A[i - 1] < 8) return; const p = out[out.length - 1]; if (p !== undefined && p >= stageTop + STAGE_LEN * VH - 4 && v - p > VH * 1.15) { const n = Math.ceil((v - p) / (VH * 0.85)); for (let k = 1; k < n; k++) out.push(Math.round(p + ((v - p) * k) / n)); } out.push(v); }); // (a tall part after the story: in screen-sized steps; but from the last scene into the clients, one move: the dive, the grey and the clients rising, never a stop on an empty screen)
   return out;
@@ -949,7 +949,7 @@ function tweenTo(y, quick) {
     T.push(T[k - 1] + Math.abs(y - from) / N / VH / (quick ? 3 : paceAt(p)));
   }
   const toLaunch = !quick && Math.abs((y - stageTop) / VH - 4.95) < 0.02 && y > from; // (the rocket's rise: same path, just slower)
-  const beats3 = !quick && mob && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
+  const beats3 = !quick && y > from && (y - stageTop) / VH > 13.5 && (y - stageTop) / VH < 13.6 && (from - stageTop) / VH < 12.3; // (a phone: the three words, one after another, in one move)
   const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000), t0 = performance.now();
   const going = tween && tween.v > 0.02; // (already moving: carry on, easing only into the stop)
   const ease = going ? (t) => Math.sin(Math.PI * t / 2) : (t) => (1 - Math.cos(Math.PI * t)) / 2;
