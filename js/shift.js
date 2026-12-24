@@ -646,7 +646,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.1, -1.35], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.7], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'chat', p: 0, at: [1.6, 0.82], atM: [2.66, 0.62], s: 0.95, d: 0.9, k: 1.5, r: 8, rot: 22 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.82, 0.82], atM: [2.66, 0.62], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
