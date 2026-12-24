@@ -171,7 +171,7 @@ function lineFor(s) {
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
       const cs = getComputedStyle(s.anchor), cx2 = s.pctx; cx2.save(); cx2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx2.measureText('a'); cx2.restore();
       const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; s.anchor.appendChild(sp); const bl = sp.getBoundingClientRect().bottom; sp.remove(); // (the real baseline, as the browser lays it)
-      if (m.actualBoundingBoxAscent > 0 && bl > r.t && bl <= r.b + 2) y = bl - m.actualBoundingBoxAscent / 2; } catch (e) { /* (keep the estimate) */ }
+      if (m.actualBoundingBoxAscent > 0 && bl > r.t && bl <= r.b + 2) y = bl - m.actualBoundingBoxAscent * (mob ? 0.6 : 0.5); } catch (e) { /* (keep the estimate) */ }
     const h = r.h * 0.34, S = ML.stroke([[-h * 6, y + h * 0.3], [r.l * 0.4, y + h * 0.1], [r.l - h * 0.55, y]], h);
     S.to = r.l - h * 0.55; S.from = -h * 6; S.yy = y; return S;
   }
@@ -182,7 +182,7 @@ function beatLines(s) {
   const w = lineW() * 0.95, br = $$('.bt [data-anchor]', s.el).map(rectOf); s.bstep = br.length > 2 ? (br[2].t + br[2].b - br[0].t - br[0].b) / 4 : 0; // (from one word to the next)
   const baseOf = (el) => { const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:1px;height:0;vertical-align:baseline'; el.appendChild(sp); const v = sp.getBoundingClientRect().bottom; sp.remove(); return v; }; // (the real baseline: every browser draws the word's box a little differently)
   return $$('.bt', s.el).map((bt, i) => {
-    const an = $('[data-anchor]', bt), r = rectOf(an), bl = baseOf(an), y = bl + w * 0.62; // (right under its own word)
+    const an = $('[data-anchor]', bt), r = rectOf(an), bl = baseOf(an), y = bl + w * 0.5; // (right under its own word)
     let D;
     if (i === 0) { // the thinking: a line under the end of the word that lifts off into one loop, like a thought, and away
       if (mob) { // a phone: under the end of the word, then one round loop of our line rising beside it, and away off the edge
@@ -274,13 +274,13 @@ function capsBuild(s) {
   const loopDn = (cx, cy, r, ax = 1, ay = 1.1) => ML.ell2(cx * VW, cy * VH, r * m * ax, r * m * ay, true).map(([x, y]) => W(x, y)); // (hangs down from the line)
   const pw = (fx, fy, hd, plan) => pen(fx * VW, fy * VH, hd, plan).map(([x, y]) => W(x, y));
   const more = up ? [
-    { c: COL.violet, tc: '#fff', D: pw(1.2, 1.03, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
+    { c: COL.violet, tc: '#fff', D: pw(1.2, 1.0, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
   ] : [
     { c: COL.violet, tc: '#fff', D: pw(0.49, 0.07, 75, [[0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from the top, a loose loop turning the other way, then a long swing off)
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
-  const B = ML.stroke(up ? pw(-0.31, 0.47, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
+  const B = ML.stroke(up ? pw(-0.31, 0.5, 14, [[0.35, 6], [0.25, 12], [0.55, 200], [0.5, 135], [0.3, -40], [1.6, 0]])
     : pw(-0.12, 0.35, 12, [[0.6, 10], [0.4, -25], [0.4, 30], [0.6, 205], [0.5, 135], [0.4, -45], [0.5, 20], [1.4, 0]]), w); // (long and calm, one big loop hanging under it)
   // (quiet, thin, no words: coils of "e" loops, like her reference, in our line; one bold, one see-through)
   const coil = (x0, y0, x1, y1, n, amp, tall) => { const P0 = [x0 * VW, y0 * VH], ux = (x1 - x0) * VW, uy = (y1 - y0) * VH, L = Math.hypot(ux, uy), u = [ux / L, uy / L], nr = [u[1], -u[0]], out = [];
@@ -447,13 +447,13 @@ function partAt(p, e) {
   }
 }
 let curU = 0, prevY = 0;
+const BACKC = 0.5; // (going back: the share of the cut's scroll the new scribble takes to cover the screen)
 function sceneAt(s, y) {
   const on = y >= (s.line === 'write' ? 0 : s.s) && y < s.e; // (our line grows out of the logo, from the first screen)
   if (s.on !== on) { s.el.style.visibility = on ? 'visible' : 'hidden'; s.on = on; }
-  if (s.rest !== undefined) { if (prevY >= s.e && y < s.e) s.rev = true; if (y <= s.rest + 0.002 || y >= s.e) s.rev = false; } // (scrolling back into it, through its cut)
   if (!on) return;
   const u0 = y - s.s, t = clamp(u0 / (s.e - s.s));
-  const u = s.rev ? Math.min(u0, (s.rest - s.s) * smooth(clamp((s.e - y) / (s.e - s.rest)))) : u0; curU = u; // (back: as the scribble is taken back, the scene builds itself again, as it did on the way in)
+  const u = s.rev ? Math.min(u0, (s.rest - s.s) * smooth(clamp((s.e - IN * BACKC - y) / (s.e - IN * BACKC - s.rest)))) : u0; curU = u; // (back: as the scribble is taken back, the scene builds itself again, as it did on the way in)
   for (const p of s.parts) partAt(p, s.n === 0 ? 1 : clamp((u - 0.12) / 0.5 - p.i * 0.28));
   if (s.doods) for (const q of s.doods) { const e = clamp((u - q.d) / 0.32), g = q.fly ? 1 - smooth(clamp((u - q.d) / q.fl)) : 0, key = e + '|' + g; if (key !== q.last) { q.last = key; const fx = q.fly ? q.fly[0] * q.sz * g : 0, fy = q.fly ? q.fly[1] * q.sz * g : 0; q.o.style.transform = `translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px) scale(${Math.max(0, back(e)).toFixed(4)}) rotate(${(q.rot + q.r * (0.4 + 0.9 * (1 - e))).toFixed(2)}deg)`; q.o.style.opacity = clamp(e * 4).toFixed(3); } }
   if (s.inks) for (const q of s.inks) { const e = smooth(clamp((u - q.d) / q.t)); if (e !== q.last) { q.last = e; q.p.style.strokeDashoffset = (q.len * (1 - e)).toFixed(1); } }
@@ -581,9 +581,9 @@ function sceneAt(s, y) {
     if (s.rocket) { // the rocket on the tip of its trail, flying the way the line goes (round the loop too)
       const R0 = s.rocket, n = S.pts.length - 1, j = Math.max(1, Math.min(n, Math.round(f * n))), A = S.pts[Math.max(0, j - 7)], B = S.pts[Math.min(n, j + 1)];
       const a0 = Math.atan2(B.y - A.y, B.x - A.x), q = S.pts[j], z = R0.z, e = S.fR ? smooth(clamp((f - S.fR) / 0.1)) : smooth(clamp((f - 0.01) / 0.08));
-      const a = S.fR ? S.dirA : a0, cx = q.x + Math.cos(a) * z * 0.36, cy = q.y + Math.sin(a) * z * 0.36; // (a phone: it flies one steady way, no spin)
+      const a = S.fR ? S.dirA : a0, cx = q.x + Math.cos(a) * z * 0.36 + (mob ? z * 0.1 : 0), cy = q.y + Math.sin(a) * z * 0.36 + (mob ? z * 0.07 : 0); // (a phone: a little right and down, right over the end of its line) // (a phone: it flies one steady way, no spin)
       const bz = smooth(clamp((f - 0.9) / 0.1)); // (it arrives: three quick marks at its nose, drawn on the rocket itself)
-      if (R0.nose && bz !== R0.bz) { R0.bz = bz; R0.nose.forEach((p) => { p.style.strokeDashoffset = (p.len * (1 - bz)).toFixed(2); }); }
+      if (R0.nose && bz !== R0.bz) { R0.bz = bz; R0.nose.forEach((p) => p.setAttribute('d', p.mk(bz))); }
       void fresh;
       const key = j + '|' + e; if (key !== R0.last) { R0.last = key; R0.o.style.transform = `translate(${(cx - z / 2).toFixed(1)}px,${(cy - z / 2).toFixed(1)}px) rotate(${(a * 180 / Math.PI + 90).toFixed(2)}deg) scale(${e.toFixed(3)})`; R0.o.style.opacity = e.toFixed(3); }
     }
@@ -655,11 +655,11 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.launch', id: 'rocket', p: 9, at: [1, 1], atM: [1, 1], tip: true, k: 1.2 }, // (heading for the scribble, closer with every bit of scroll)
   { sel: '.push', id: 'megaphone', p: 5, at: [1.19, 0.2], atM: [0.5, 2.75], midM: true, s: 1.25, sM: 1.55, d: 0.75, k: 1, r: -8 },
   { sel: '.copy--brand .ln > span', id: 'phone', p: 2, at: [0.92, 2.0], atM: [0.8, 0.31], d: 0.55, k: 1.3, r: 10, rot: 8 }, // (beside the words that roll past, like a feed)
-  { sel: '.copy--brand .ln > span', selM: '.now .mk', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, atM: [0.21, 1.57], d: 0.7, k: 0.8, r: -14 }, // (a phone: under "For now.", just touching the bottom left of its loop) // (with the phone: at its lower left, under "everyone")
+  { sel: '.copy--brand .ln > span', selM: '.now .mk', id: 'star', p: 3, at: [0.83, 2.42], s: 0.88, w: 6.6, atM: [0.21, 1.57], d: 0.7, k: 0.8, r: -14 }, // (a phone: under "For now.", just touching the bottom left of its loop) // (with the phone: at its lower left, under "everyone")
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 1, at: [-0.05, -0.38], atM: [0.1, -1.35], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.7], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.82, 0.82], atM: [2.66, 0.62], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.82, 0.82], atM: [2.5, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -689,15 +689,16 @@ function buildDood() {
       o.style.cssText = `left:0;top:0;width:${zz.toFixed(1)}px;height:${zz.toFixed(1)}px;--r:0deg;--d:0s;opacity:0;transform-origin:50% 50%`;
       o.innerHTML = `<div class="dood__m">${DD.svg(q.id, { pair: DP[q.p % DP.length] })}</div>`;
       { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), ink = DP[q.p % DP.length][0], nose = []; g.setAttribute('class', 'dd__nose'); // (three short strokes in a small even fan just over the nose: x 50, y 8 in its box)
-        for (const da of [-40, 0, 40]) { const r = da * Math.PI / 180, x0 = 50 + Math.sin(r) * 14, y0 = 6 - Math.cos(r) * 14, x1 = 50 + Math.sin(r) * (da ? 28 : 31), y1 = 6 - Math.cos(r) * (da ? 28 : 31), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          p.setAttribute('d', `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', COL.ink); p.setAttribute('stroke-width', '6.2'); p.setAttribute('stroke-linecap', 'butt');
-          p.len = 18; p.style.strokeDasharray = '18 18'; p.style.strokeDashoffset = '18'; g.appendChild(p); nose.push(p); }
+        [[-40, 7.2, 5.2, 0.6], [0, 6, 7.4, -0.4], [40, 7.6, 5.6, 0.5]].forEach(([da, w0, w1, bend]) => { // (each its own marker stroke: thicker at one end, a slight bend; ends cut straight)
+          const r = da * Math.PI / 180, R1 = 20, R2 = da ? 34 : 38, ux = Math.sin(r), uy = -Math.cos(r), nx = -uy, ny = ux, p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.mk = (e) => { if (e <= 0.02) return ''; const A = [], B = []; for (let k = 0; k <= 8; k++) { const t = k / 8 * e, rr = R1 + (R2 - R1) * t, o = Math.sin(Math.PI * t) * bend * 2, hw = (w0 + (w1 - w0) * t) * (1 + 0.06 * Math.sin(t * 7 + da)) / 2, cx = 50 + ux * rr + nx * o, cy = 4 + uy * rr + ny * o; A.push(`${(cx + nx * hw).toFixed(2)} ${(cy + ny * hw).toFixed(2)}`); B.unshift(`${(cx - nx * hw).toFixed(2)} ${(cy - ny * hw).toFixed(2)}`); } return `M${A.join('L')}L${B.join('L')}Z`; };
+          p.setAttribute('fill', COL.ink); p.setAttribute('d', ''); g.appendChild(p); nose.push(p); });
         const dd = o.querySelector('.dd'); if (dd) dd.appendChild(g);
         sc.el.appendChild(o); o.firstChild.dataset.k = q.k; sc.rocket = { o, z: zz, last: -1, ink, nose: dd ? nose : null, bz: -1 }; sc.lastF = -1; return; }
     }
     const o = document.createElement('div'); o.className = 'dood'; o.setAttribute('aria-hidden', 'true');
     o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--r:${q.r}deg;--d:${(q.d * 0.4).toFixed(2)}s`;
-    o.innerHTML = `<div class="dood__m">${DD.svg(q.id, { pair: DP[q.p % DP.length] })}</div>`;
+    o.innerHTML = `<div class="dood__m">${DD.svg(q.id, { pair: DP[q.p % DP.length], w: q.w })}</div>`;
     host.appendChild(o);
     o.firstChild.dataset.k = q.k;
     const sc = scenes.find((s) => s.cam === host);
@@ -741,7 +742,7 @@ function build() {
   stage.style.height = reduced ? '' : `${STAGE_LEN * VH + VH}px`;
   stageTop = stage.offsetTop;
   const k = dpr; sw.width = Math.round(VW * k); sw.height = Math.round(VH * k); sw.style.width = VW + 'px';
-  WIPES.forEach((W, i) => { W.lead$ = sweep(W.ang + 6, i * 2.1 + 1, true); W.fill$ = sweep(W.ang, i * 3.7 + 2, false); });
+  WIPES.forEach((W, i) => { W.lead$ = sweep(W.ang + 6, i * 2.1 + 1, true); W.fill$ = sweep(W.ang, i * 3.7 + 2, false); W.back$l = sweep(180 - W.ang + 6, i * 1.3 + 4, true); W.back$f = sweep(180 - W.ang, i * 2.9 + 5, false); });
   // measure the words where they rest (every part and camera in place), then lay the lines around them
   { const h = scenes[0]; if (!h.dive) { h.dive = document.createElement('canvas'); h.dive.className = 'dive'; h.dive.setAttribute('aria-hidden', 'true'); h.el.appendChild(h.dive); }
     h.dive.width = Math.round(VW * dpr); h.dive.height = Math.round(VH * dpr); h.dive.style.width = VW + 'px'; }
@@ -759,6 +760,7 @@ function build() {
     s.scrib.width = Math.round(VW * 1.5 * s.spr); s.scrib.height = Math.round(VH * 1.5 * s.spr); s.scrib.style.transform = ''; s.scrib.style.width = VW * 1.5 + 'px'; s.scrib.style.left = -VW * 0.25 + 'px';
     s.cap = capsBuild(s);
   });
+  scenes.forEach((s) => { const f = REST.filter((v) => v > s.s && v < s.e); s.full = f.length ? f[f.length - 1] : (s.s + s.e) / 2; });
   scenes.forEach((s) => { const r = REST.filter((v) => v > s.s && v < s.e && WIPES.some((W) => !W.noIn && Math.abs(W.m - s.e) < 0.01)); s.rest = r.length ? r[r.length - 1] : undefined; s.rev = false; });
   buildInk(); buildDood();
 }
@@ -776,8 +778,20 @@ function frame() {
   pushOut = { m: -1, p: 0 }; pushIn = { m: -1, p: 0 };
   if (wipe && y < wipe.m && !wipe.noIn) pushOut = { m: wipe.m, p: clamp((y - (wipe.m - IN)) / IN), a: wipe.ang };
   for (const W of WIPES) if (!W.noIn && y >= W.m && y < W.m + 0.7) pushIn = { m: W.m, p: clamp((y - W.m) / 0.7), a: W.ang }; // (the next scene comes in still moving the way the scribble went)
+  // going back through a cut: a fresh scribble in the earlier scene's colour sweeps over the later scene (the other way),
+  // as a cut does going on; once it covers the screen, the earlier scene builds itself again on it
+  for (const s of scenes) if (s.rest !== undefined) { if (prevY >= s.e && y < s.e) s.rev = true; if (y <= s.rest + 0.002 || y >= s.e) s.rev = false; }
+  let back = null;
+  if (wipe && !wipe.noIn && y < wipe.m) { const A = scenes.find((q) => Math.abs(q.e - wipe.m) < 0.01 && q.rest !== undefined), B = scenes.find((q) => Math.abs(q.s - wipe.m) < 0.01);
+    if (A && B && A.rev) { const i = WIPES.indexOf(wipe); let pc = BG0; for (let j = 0; j < i; j++) if (WIPES[j].kind === 'fill') pc = WIPES[j].c; back = { A, B, c: pc, p: clamp((wipe.m - y) / (IN * BACKC)) }; } }
+  if (back && back.p < 1) bg = wipe.c; // (the later scene stays, whole, until the scribble has covered it)
   if (bg !== lastBg) { pin.style.background = bg; tint.style.opacity = 0; lastBg = bg; }
-  if (wipe || lastWipe) {
+  if (back) {
+    const k = dpr; sctx.setTransform(k, 0, 0, k, 0, 0); sctx.clearRect(0, 0, VW, VH);
+    if (back.p < 1) { const lead = back.c === COL.ink ? COL.paper : COL.ink;
+      drawPart(sctx, wipe.back$l, 0, smooth(clamp(back.p / 0.78)), lead); drawPart(sctx, wipe.back$f, 0, smooth(clamp((back.p - 0.16) / 0.84)), back.c); }
+    lastWipe = true;
+  } else if (wipe || lastWipe) {
     const k = dpr; sctx.setTransform(k, 0, 0, k, 0, 0); sctx.clearRect(0, 0, VW, VH);
     if (wipe) { // covering: the thin line leads, the thick cut follows; uncovering (band): the cut is taken back the same way
       const col = wipe.kind === 'band' ? COL.ink : wipe.c, lead = wipe.lead || col;
@@ -792,7 +806,11 @@ function frame() {
     }
     lastWipe = !!wipe;
   }
-  for (const s of scenes) sceneAt(s, y);
+  for (const s of scenes) {
+    if (back && back.p < 1 && s === back.A) { if (s.on !== false) { s.el.style.visibility = 'hidden'; s.on = false; } continue; }
+    if (back && back.p < 1 && s === back.B) { const pk = pushOut; pushOut = { m: s.e, p: back.p, a: wipe.ang + 180 }; sceneAt(s, s.full); pushOut = pk; continue; } // (whole, as it stood, and pushed on a little by the scribble)
+    sceneAt(s, y);
+  }
   prevY = y;
   if (y > 13.9 && y < 16.75) ask(); // (what we do keeps running along the ribbons)
 }
@@ -896,7 +914,7 @@ const PACE = [0.6, 0.5, 0.42, 0.36, 0.3, 0.5, 0.45, 0.42]; // (per scene, in ord
 function paceAt(px) {
   const y = (px - stageTop) / VH;
   if (y > STAGE_LEN + 0.05) return 1.1; // (the page after the story: a plain, easy scroll)
-  if (mob && y < 3.0) return 1.25; // (a phone: the whole first line at one even pace, no change of speed on the way, and not slow)
+  if (mob && y < 3.0) return 1.6; // (a phone: the whole first line at one even pace, no change of speed on the way, and not slow)
   if (y < 0.75) return 0.3; // (out of the logo: quick, but not too quick)
   if (y > 3.0 && y < 3.75) return 0.36; // (the line swelling into the page: let it happen)
   for (const W of WIPES) if (y > W.m - IN && y < W.m + (W.kind === 'band' ? OUT : 0.15)) return tweenDir < 0 && !W.noIn ? 0.42 : 0.8; // (back through a cut: slower, the scene builds itself again under it)
@@ -923,6 +941,7 @@ function tweenTo(y, quick) {
     let k = 1; while (k < N && T[k] < want) k++;
     const f = (k - 1 + clamp((want - T[k - 1]) / Math.max(1e-6, T[k] - T[k - 1]))) / N;
     window.scrollTo(0, from + (y - from) * f);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; } frame(); // (drawn right away, in step with the move)
     if (t < 1) requestAnimationFrame(step); else tween = null;
   };
   requestAnimationFrame(step);
@@ -1023,7 +1042,9 @@ if (reduced) {
 } else {
     if (scrollY < 10) root.classList.add('is-intro'); // (the logo waits for its entrance)
     build(); frame();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); frame(); intro(); });
+  const FONTS = ['300 40px Unbounded', '700 40px Unbounded', '400 20px "DM Mono"'];
+  (document.fonts ? Promise.all(FONTS.map((f) => document.fonts.load(f).catch(() => null))).then(() => document.fonts.ready) : Promise.resolve()).then(() => { build(); frame(); intro(); });
+  if (document.fonts) { let ft = 0; document.fonts.addEventListener('loadingdone', () => { clearTimeout(ft); ft = setTimeout(() => { if (!tween) { build(); frame(); } }, 120); }); } // (a font that arrives late: everything measured again)
   let lastW = VW, rt = 0;
   addEventListener('resize', () => {
     clearTimeout(rt);
