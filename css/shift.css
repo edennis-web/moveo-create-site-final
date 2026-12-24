@@ -280,7 +280,7 @@ html, body { overflow-x: clip; } /* (nothing can widen the page or let it slide 
 .cursor.on { opacity: 1; }
 .cursor.off .cursor__loop { opacity: 0; }
 .cursor path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
-.cursor__loop { stroke: #111111; stroke-width: 4.6px; transition: opacity .15s, stroke .25s; will-change: transform; }
+.cursor__loop { stroke: rgba(255, 255, 255, .72); stroke-width: 4.2px; filter: drop-shadow(0 0 .8px rgba(17, 17, 17, .38)); transition: opacity .15s, stroke .25s; will-change: transform; }
 .cursor__ring { opacity: 0; transition: opacity .18s; }
 .cursor__ring.on { opacity: 1; transition: none; }
 @media (hover: hover) and (pointer: fine) {

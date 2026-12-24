@@ -280,7 +280,7 @@ function capsBuild(s) {
   const more = up ? [
     { c: COL.violet, tc: '#fff', D: pw(1.2, 0.97, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
   ] : [
-    { c: COL.violet, tc: '#fff', D: pw(0.49, 0.07, 75, [[0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from the top, a loose loop turning the other way, then a long swing off)
+    { c: COL.violet, tc: '#fff', D: pw(0.49 - Math.cos(75 * Math.PI / 180) * 0.4 * m * ls / VW, 0.07 - Math.sin(75 * Math.PI / 180) * 0.4 * m * ls / VH, 75, [[0.4, 0], [0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from above the top, so its first words never fade at an end on screen; a loose loop turning the other way, then a long swing off)
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
