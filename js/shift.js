@@ -615,7 +615,7 @@ const inkPaths = {
     return `M${x0} ${y + h * 0.035}C${x0 + w * 0.32} ${y + h * 0.06} ${x0 + w * 0.7} ${y + h * 0.035} ${x1} ${y - h * 0.02}`; // (almost straight: a slight, uneven rise at the end)
   },
   circle(r) { // a scribbled loop around it
-    const cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2 + r.h * 0.07, rx = r.w / 2 + r.h * 0.4, ry = r.h / 2 + r.h * 0.2, N = 140; // (low and wide: it hardly touches the line above)
+    const cx = (r.l + r.r) / 2 - r.h * 0.14, cy = (r.t + r.b) / 2 + r.h * 0.07, rx = r.w / 2 + r.h * 0.4, ry = r.h / 2 + r.h * 0.2, N = 140; // (low and wide: it hardly touches the line above)
     let d = '';
     for (let i = 0; i <= N; i++) {
       const u = i / N, a = Math.PI * 1.15 + u * 1.7 * Math.PI * 2, g = 1 + 0.07 * Math.sin(u * 7.1 + 1) - 0.05 * u;
