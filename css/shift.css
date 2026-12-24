@@ -184,9 +184,9 @@ b, em { font-weight: 700; }
   .footer { flex-direction: column; align-items: flex-start; gap: 0; padding: 30px var(--edge) calc(26px + env(safe-area-inset-bottom)); white-space: normal; }
   .footer__main { display: contents; }
   .footer__main a { order: 1; font-size: 14px; color: #fff; padding: 6px 0; margin: -6px 0 18px; border-bottom: 1px solid rgba(255,255,255,.35); }
-  .footer__legal { order: 2; display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 16px; }
-  .footer__legal a { font-size: 12px; color: rgba(255,255,255,.62); padding: 6px 0; }
-  .footer__legal a + a::before { content: '·'; padding: 0 9px; color: rgba(255,255,255,.35); }
+  .footer__legal { order: 2; display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0; margin-bottom: 16px; font-size: min(12px, 3vw); }
+  .footer__legal a { font-size: inherit; color: rgba(255,255,255,.62); padding: 6px 0; }
+  .footer__legal a + a::before { content: '·'; padding: 0 min(7px, 1.6vw); color: rgba(255,255,255,.35); }
   .footer__legal .fx { display: none; }
   .footer__legal .fm { display: inline; }
   .footer__main span { order: 3; font-size: 11px; color: rgba(255,255,255,.4); }
