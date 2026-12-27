@@ -169,6 +169,20 @@ function lineFor(s) {
     const curl = []; if (mob) { for (let k = 0; k <= 36; k++) { const th = (k / 36) * Math.PI * 2, sx2 = lx + lb * 0.55 * (th / Math.PI - 1) + lb * Math.sin(th) * 0.95, sy2 = y0 - lh * (1 - Math.cos(th)) / 2 * (1 + 0.18 * Math.sin(th)); curl.push([sx2, sy2]); } } else curl.push(lx, ...ML.ell2(lx, y0, lb * 1.05, lh * 0.72), lx); // (a computer: our own round loop, the site's calm circle of the line, in place of the tall curl)
     const D = [[-w * 3, VH + w * 2], [VW * 0.1, VH * 0.97 - (VH - y0) * 0.3], [lerp(VW * 0.1, lx, 0.45), y0 - VH * 0.035], [lx - lb * 1.25, y0 + VH * 0.01], ...curl.slice(1, -1),
       [lx + lb * (mob ? 1.35 : 1.9), y0 - VH * 0.015], ...(mob ? [[lerp(lx, T[0], 0.72), y0 - VH * 0.03], [T[0] - zR * 0.05, lerp(y0, T[1], 0.5)]] : [[lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)]]), [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
+    if (!mob) { // a computer: no loop at all; one clean launch arc (a single smooth curve), in low from the left, sweeping up into the rocket's flight
+      const P0 = [-w * 3, VH * 0.93], C1 = [VW * 0.42, VH * 0.96], C2 = [T[0] - dir[0] * Math.min(VH * 0.55, (VH - T[1]) * 0.9), T[1] - dir[1] * Math.min(VH * 0.55, (VH - T[1]) * 0.9)], P3 = T;
+      const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
+      const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
+      const LT = Ls[Ls.length - 1], a0 = LT * 0.16, a1 = LT * 0.7, NL = 3, R0 = Math.min(VH * 0.11, (a1 - a0) / (NL * 2 * Math.PI) * 3.6); // (three loops of our line along the way, swelling and settling, before the climb)
+      D.length = 0;
+      for (let k = 0; k < B.length; k += 2) {
+        const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
+        if (sL <= a0 || sL >= a1) { D.push(q); continue; }
+        const f = (sL - a0) / (a1 - a0), th = f * NL * Math.PI * 2, e2 = Math.min(1, f / 0.22, (1 - f) / 0.4), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.9 + 0.2 * f); // (full, even loops; eased in and out so the line flows into and out of them)
+        D.push([q[0] - tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] - ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]);
+      }
+      D.push(T);
+    }
     const S = ML.stroke(D, w * 1.15); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S;
   }
   if (s.line === 'smear') { // the mark "a push." leaves as it is shoved in
