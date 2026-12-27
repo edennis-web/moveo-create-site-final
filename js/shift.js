@@ -150,7 +150,7 @@ function lineFor(s) {
     const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
     const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
     const LT = Ls[Ls.length - 1], a0 = LT * a0f, a1 = LT * a1f, R0 = Math.min(Rmax, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * rk); // (three loops of our line along the way, swelling and settling, before the climb)
-    const D = []; let apexK = -1; for (let k = 0; k < B.length; k += 2) { const f = (Ls[k] - a0) / (a1 - a0); if (f >= 0.64 + 0.36 * 0.5) { apexK = k; break; } }
+    const D = []; let apexK = -1; for (let k = 0; k < B.length; k += 2) { const f = (Ls[k] - a0) / (a1 - a0); if (f >= 0.64 + 0.36 * 0.56) { apexK = k; break; } }
     for (let k = 0; k < B.length; k += 2) {
       const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
       if (sL <= a0 || sL >= a1) { D.push(q); continue; }
@@ -158,7 +158,7 @@ function lineFor(s) {
       if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
-      else { const g = (f - FL) / (1 - FL), half = 0.34, tn = Math.max(0, 1 - Math.abs(g - 0.5) / half), e3 = clamp(Math.min(g, 1 - g) / 0.2), hh = (apexK === k ? 1 : Math.pow(tn, 1.35)) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
+      else { const g = (f - FL) / (1 - FL), pkG = 0.56, tn = g < pkG ? Math.max(0, 1 - (pkG - g) / 0.42) : Math.max(0, 1 - (g - pkG) / 0.32), e3 = clamp(Math.min(g, 1 - g) / 0.2), hh = (apexK === k ? 1 : (g < pkG ? Math.pow(tn, 0.9) : Math.pow(tn, 1.25))) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
         if (apexK === k) { const fl = w * 0.8; D.apex = D.length; D.push([q[0] + ty * hh - fl, q[1] - tx * hh], [q[0] + ty * hh, q[1] - tx * hh], [q[0] + ty * hh + fl, q[1] - tx * hh]); } else D.push([q[0] + ty * hh, q[1] - tx * hh]); } // (the top: a short straight flat, the marker's straight end)
     }
     return D;
