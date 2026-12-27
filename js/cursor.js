@@ -33,10 +33,13 @@
   let mx = 0, my = 0, fx = 0, fy = 0, seen = false, raf = 0, pts = [], hot = null, ring = null, t0 = 0, seed = 1, tb = 0, hide = false, last = 0;
 
   const buildRing = () => {
-    // big enough that the whole button sits inside it, even where the hand pulls the loop in a little
-    const r = hot.getBoundingClientRect(), h = Math.max(14, Math.min(r.height, 80)), w = Math.max(4.5, Math.min(7, h * 0.14));
-    const rx = (r.width / 2) * 1.2 + h * 0.35 + w, ry = (r.height / 2) * 1.55 + 6 + w;
-    return { S: ML.stroke(loop(r.left + r.width / 2, r.top + r.height / 2, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
+    // round the words (its text), not the whole box: a little air between the loop and the letters, never over them, never off the screen
+    const r = hot.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(hot);
+    let t = g.getBoundingClientRect(); if (!t.width || !t.height) t = r;
+    const h = Math.max(10, Math.min(t.height, 60)), w = Math.max(4, Math.min(6, h * 0.3));
+    const rx = t.width / 2 + h * 0.95 + w, ry = t.height / 2 + h * 0.5 + w;
+    const cx = Math.min(Math.max(t.left + t.width / 2, rx * 1.1 + w), innerWidth - rx * 1.1 - w), cy = Math.min(Math.max(t.top + t.height / 2, ry * 1.1 + w), innerHeight - ry * 1.1 - w);
+    return { S: ML.stroke(loop(cx, cy, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
   };
   const setHot = (el) => { if (el === hot) return; hot = el; ring = el ? buildRing() : null; t0 = performance.now(); };
 
