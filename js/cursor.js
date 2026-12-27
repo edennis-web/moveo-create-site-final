@@ -9,7 +9,6 @@
   const ML = window.MoveoLine;
   if (!ML || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TRAIL = false; // (the trail behind the mouse: off for now, she didn't like it; the loop round buttons stays)
   const cv = document.createElement('canvas'), c = cv.getContext('2d');
   cv.className = 'cursor'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   let dpr = 1;
@@ -17,8 +16,8 @@
   size(); addEventListener('resize', size);
 
   const HOT = 'a, button, [role="button"], summary, label[for]', TEXT = 'input, textarea, select, [contenteditable="true"]';
-  const INK = 'rgba(255, 255, 255, 0.5)', SHADOW = 'rgba(17, 17, 17, 0.18)';
-  const W = 8, LIFE = 320, MAXLEN = 210; // (the nib, px; how long a bit of the trail lives, ms; the longest it gets, px)
+  const INK = 'rgba(255, 255, 255, 0.55)', FH = ML.LO + (1 - ML.LO) * Math.abs(Math.sin(ML.PHI));
+  const W = 12, LIFE = 380, MAXLEN = 210; // (the nib, px; how long a bit of the trail lives, ms; the longest it gets, px)
   const rnd = (k) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   // the site's "circle" ink: one and a bit turns, a little uneven, drifting as it closes; a little different each drawing
   const loop = (cx, cy, rx, ry, seed) => {
@@ -31,6 +30,7 @@
   };
   const colourAt = (el) => { let e = el; while (e && e !== document.body) { const s = getComputedStyle(e).color; if (s) return s; e = e.parentElement; } return '#111111'; };
 
+  let gx = 0, gy = 0, hx = 0, hy = 0, vx = 0, vy = 0, lastT = 0; // (the pen's head: it follows the mouse on a soft spring, so its path is one smooth curve whatever the mouse sends)
   let mx = 0, my = 0, seen = false, raf = 0, pts = [], hot = null, ring = null, t0 = 0, seed = 1, tb = 0, hide = false;
 
   const buildRing = () => {
@@ -59,39 +59,42 @@
         c.save(); c.translate(r.left - ring.r.left, r.top - ring.r.top); c.fillStyle = ring.col; ML.fill(c, ring.S, e * ring.S.Q.length); c.restore();
       }
     }
-    // the trail: the very points the mouse went through, joined by one smooth curve (Catmull-Rom), so it is as fluid as the hand
-    if (!still && TRAIL) {
-      const cut = now - LIFE; // (the tail end slides back smoothly, between points, never jumping a whole bit at a time)
+    // the trail: a stroke of our marker (the chisel nib of line.js: it swells and thins as it turns, straight-cut ends),
+    // drawn through the pen head's own path, sampled every few ms, so it is smooth and every point stays put once drawn
+    if (!still) {
+      const dt = Math.min(64, now - (lastT || now)); lastT = now;
+      const OM = 42, TAU = 0.014; // (how tightly the pen follows: a critically damped spring)
+      for (let tt = 0; tt < dt; tt += 4) {
+        const h = Math.min(4, dt - tt) / 1000, e = 1 - Math.exp(-h / TAU); gx += (mx - gx) * e; gy += (my - gy) * e; // (the mouse, eased a touch first, so even the pen's turns are round)
+        const ax = OM * OM * (gx - hx) - 2 * OM * vx, ay = OM * OM * (gy - hy) - 2 * OM * vy;
+        vx += ax * h; vy += ay * h; hx += vx * h; hy += vy * h;
+        const l = pts[pts.length - 1];
+        if (!l || Math.hypot(hx - l.x, hy - l.y) > 2) pts.push({ x: hx, y: hy, t: now - dt + tt });
+      }
+      const cut = now - LIFE; // (the tail end slides back smoothly, between points)
       while (pts.length > 1 && pts[1].t <= cut) pts.shift();
       if (pts.length > 1 && pts[0].t < cut) { const a = pts[0], b = pts[1], f = (cut - a.t) / Math.max(1, b.t - a.t); pts[0] = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, t: cut }; }
       else if (pts.length === 1 && pts[0].t < cut) pts.length = 0;
       let len = 0; for (let i = pts.length - 1; i > 0; i--) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if (len > MAXLEN) { const a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, f = (len - MAXLEN) / d; pts = pts.slice(i - 1); pts[0] = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, t: a.t + (b.t - a.t) * f }; break; } }
-      if (!hide && pts.length > 1) {
-        const D = pts, n = D.length, P = (k) => D[Math.max(0, Math.min(n - 1, k))];
-        const gr = c.createLinearGradient(D[0].x, D[0].y, D[n - 1].x, D[n - 1].y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, INK); // (see-through, fading to nothing at its tail)
-        c.strokeStyle = gr; c.lineWidth = W; c.lineCap = 'butt'; c.lineJoin = 'round';
-        c.beginPath(); c.moveTo(D[0].x, D[0].y);
-        for (let k = 0; k < n - 1; k++) { const p0 = P(k - 1), p1 = P(k), p2 = P(k + 1), p3 = P(k + 2); c.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y); }
-        c.stroke();
+      if (!hide && !hot && pts.length > 2 && len > 4) {
+        const n = pts.length, F = [], A = [];
+        for (let k = 0; k < n; k++) { const p = pts[Math.max(0, k - 3)], q = pts[Math.min(n - 1, k + 3)]; F.push((ML.LO + (1 - ML.LO) * Math.abs(Math.sin(Math.atan2(q.y - p.y, q.x - p.x) - ML.PHI))) / FH); }
+        for (let k = 0; k < n; k++) { let sm = 0, c2 = 0; for (let j = -5; j <= 5; j++) { const wv = Math.exp(-((j / 5) ** 2) * 2.5); sm += F[Math.min(n - 1, Math.max(0, k + j))] * wv; c2 += wv; } A.push((W / 2) * sm / c2); } // (the nib's width at each point, from the way it runs there: the site's own thick-thin)
+        const gr = c.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, INK); // (see-through, fading to nothing at its tail)
+        c.fillStyle = gr; ML.fill(c, { Q: ML.quads(pts, A) });
       }
     }
-    if (pts.length > 0 || ring) raf = requestAnimationFrame(tick);
+    if (pts.length > 0 || ring || Math.hypot(mx - hx, my - hy) > 0.5 || Math.hypot(vx, vy) > 5) raf = requestAnimationFrame(tick);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
   const look = (t) => { const inText = t && t.closest(TEXT); hide = !!inText; setHot(!inText && t ? t.closest(HOT) : null); };
-  const RAW = 'onpointerrawupdate' in window; // (where the browser offers it, the mouse's every move, sooner)
-  const take = (e) => { // (each point with its own time, so the line grows and shortens evenly)
-    if (still || !TRAIL) return;
-    const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    for (const q of (E.length ? E : [e])) { const l = pts[pts.length - 1]; if (!l || Math.hypot(q.clientX - l.x, q.clientY - l.y) > 1.5) pts.push({ x: q.clientX, y: q.clientY, t: Math.min(performance.now(), q.timeStamp || performance.now()) }); }
-  };
-  if (RAW) addEventListener('pointerrawupdate', (e) => { if (e.pointerType === 'mouse' && seen) { take(e); go(); } }, { passive: true });
+  const RAW = 'onpointerrawupdate' in window; // (where the browser offers it, the mouse's position, sooner)
+  if (RAW) addEventListener('pointerrawupdate', (e) => { if (e.pointerType === 'mouse' && seen) { mx = e.clientX; my = e.clientY; go(); } }, { passive: true });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY;
-    if (!seen) { seen = true; pts = []; }
-    if (!RAW) take(e);
+    if (!seen) { seen = true; pts = []; hx = gx = mx; hy = gy = my; vx = vy = 0; lastT = 0; }
     look(e.target instanceof Element ? e.target : null);
     go();
   }, { passive: true });
