@@ -38,7 +38,7 @@
     let t = g.getBoundingClientRect(); if (!t.width || !t.height) t = r;
     const small = t.height < 30, h = small ? 18 : Math.min(t.height, 60), w = small ? 5 : Math.min(6, h * 0.3); // (small words, e.g. the logo and the nav button, all get the very same loop; only its length follows the words)
     const rx = t.width / 2 + h * 0.95 + w, ry = (small ? 9 : t.height / 2) + h * 0.5 + w;
-    const cx = Math.min(Math.max(t.left + t.width / 2, rx * 1.1 + w), innerWidth - rx * 1.1 - w), cy = Math.min(Math.max(t.top + t.height / 2, ry * 1.1 + w), innerHeight - ry * 1.1 - w);
+    const cx = Math.min(Math.max(t.left + t.width / 2, rx * 1.02 + w / 2 + 2), innerWidth - rx * 1.06 - w / 2 - 2), cy = Math.min(Math.max(t.top + t.height / 2, ry * 1.02 + w / 2 + 2), innerHeight - ry * 1.06 - w / 2 - 2); // (centred on the words; only nudged in if it would leave the screen)
     return { S: ML.stroke(loop(cx, cy, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
   };
   const setHot = (el) => { if (el === hot) return; hot = el; ring = el ? buildRing() : null; t0 = performance.now(); };
@@ -67,10 +67,11 @@
       let len = 0; for (let i = pts.length - 1; i > 0; i--) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if (len > MAXLEN) { const a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, f = (len - MAXLEN) / d; pts = pts.slice(i - 1); pts[0] = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, t: a.t + (b.t - a.t) * f }; break; } }
       if (!hide && pts.length > 1) {
         const D = pts, n = D.length, P = (k) => D[Math.max(0, Math.min(n - 1, k))];
-        c.strokeStyle = INK; c.lineWidth = W; c.lineCap = 'butt'; c.lineJoin = 'round'; c.shadowColor = SHADOW; c.shadowBlur = 1;
+        const gr = c.createLinearGradient(D[0].x, D[0].y, D[n - 1].x, D[n - 1].y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, INK); // (see-through, fading to nothing at its tail)
+        c.strokeStyle = gr; c.lineWidth = W; c.lineCap = 'butt'; c.lineJoin = 'round';
         c.beginPath(); c.moveTo(D[0].x, D[0].y);
         for (let k = 0; k < n - 1; k++) { const p0 = P(k - 1), p1 = P(k), p2 = P(k + 1), p3 = P(k + 2); c.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y); }
-        c.stroke(); c.shadowBlur = 0;
+        c.stroke();
       }
     }
     if (pts.length > 0 || ring) raf = requestAnimationFrame(tick);
@@ -78,11 +79,18 @@
   const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
   const look = (t) => { const inText = t && t.closest(TEXT); hide = !!inText; setHot(!inText && t ? t.closest(HOT) : null); };
+  const RAW = 'onpointerrawupdate' in window; // (where the browser offers it, the mouse's every move, sooner)
+  const take = (e) => { // (each point with its own time, so the line grows and shortens evenly)
+    if (still) return;
+    const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const q of (E.length ? E : [e])) { const l = pts[pts.length - 1]; if (!l || Math.hypot(q.clientX - l.x, q.clientY - l.y) > 1.5) pts.push({ x: q.clientX, y: q.clientY, t: Math.min(performance.now(), q.timeStamp || performance.now()) }); }
+  };
+  if (RAW) addEventListener('pointerrawupdate', (e) => { if (e.pointerType === 'mouse' && seen) { take(e); go(); } }, { passive: true });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY;
     if (!seen) { seen = true; pts = []; }
-    if (!still) { const now = performance.now(), E = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of (E.length ? E : [e])) { const l = pts[pts.length - 1]; if (!l || Math.hypot(q.clientX - l.x, q.clientY - l.y) > 2) pts.push({ x: q.clientX, y: q.clientY, t: now }); } }
+    if (!RAW) take(e);
     look(e.target instanceof Element ? e.target : null);
     go();
   }, { passive: true });
