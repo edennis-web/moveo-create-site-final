@@ -181,8 +181,8 @@ function lineFor(s) {
         const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
         if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
           D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
-        else { const g = (f - FL) / (1 - FL), th = g * 2 * Math.PI, v2 = (a1 - a0) * (1 - FL) / (2 * Math.PI), k = R0 * 0.85 / v2; // (one low peak drawn as a cusp: the pen stops dead at the top and turns, so our marker's straight end shows, the line never crossing itself)
-          D.push([q[0] + tx * v2 * Math.sin(th) + ty * k * v2 * (1 - Math.cos(th)), q[1] + ty * v2 * Math.sin(th) - tx * k * v2 * (1 - Math.cos(th))]); }
+        else { const g = (f - FL) / (1 - FL), th = g * 2 * Math.PI, v2 = (a1 - a0) * (1 - FL) / (2 * Math.PI), k = R0 * 0.6 / v2, xr = 0.72; // (one low peak drawn as a cusp: the pen stops dead at the top and turns, so our marker's straight end shows, the line never crossing itself)
+          D.push([q[0] + tx * xr * v2 * Math.sin(th) + ty * k * v2 * (1 - Math.cos(th)), q[1] + ty * xr * v2 * Math.sin(th) - tx * k * v2 * (1 - Math.cos(th))]); } // (xr < 1: the pen never quite stops, so the up and down strokes never overlap)
       }
       D.push(T);
     }
