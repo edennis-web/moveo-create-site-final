@@ -159,7 +159,7 @@ function lineFor(s) {
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
       else { const g = (f - FL) / (1 - FL), half = 0.34, tn = Math.max(0, 1 - Math.abs(g - 0.5) / half), e3 = clamp(Math.min(g, 1 - g) / 0.2), hh = (apexK === k ? 1 : Math.pow(tn, 1.35)) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
-        if (apexK === k) D.apex = D.length; D.push([q[0] + ty * hh, q[1] - tx * hh]); }
+        if (apexK === k) { const fl = w * 0.8; D.apex = D.length; D.push([q[0] + ty * hh - fl, q[1] - tx * hh], [q[0] + ty * hh, q[1] - tx * hh], [q[0] + ty * hh + fl, q[1] - tx * hh]); } else D.push([q[0] + ty * hh, q[1] - tx * hh]); } // (the top: a short straight flat, the marker's straight end)
     }
     return D;
   };
@@ -189,9 +189,10 @@ function lineFor(s) {
       const LP = launchPath(P0, C1, C2, P3, 0.16, 0.7, VH * 0.11); D.length = 0; D.push(...LP); D.apex = LP.apex;
       D.push(T);
     }
-    let S; if (mob || D.apex == null) S = ML.stroke(D, w * 1.15); else { // (a computer: smooth all the way, as ever, except one point: the top of the peak, where the pen turns on its straight end)
-      const sm = (P) => ML.smoothPath(P, w * 1.15, 2, Math.max(10, w * 0.37)).map((q) => [q.x, q.y]), h1 = sm(D.slice(0, D.apex + 1)), h2 = sm(D.slice(D.apex));
-      S = ML.stroke(h1.concat(h2.slice(1)), w * 1.15, { corner: 0.5, step: 2 }); } S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S; // (a computer: the dense curve is kept as drawn, so the peak stays a point)
+    let S; if (true) { S = ML.stroke(D, w * 1.15); if (!mob && D.apex != null) { const Pa = D[D.apex + 1], yc = Pa[1] - w * 0.15, R2 = (w * 3) ** 2; // (the top of the peak cut off flat, like the straight end of our marker: every corner of the stroke near the peak kept at or under one level line)
+      for (const q of S.Q) for (const v of q) if ((v[0] - Pa[0]) ** 2 + (v[1] - Pa[1]) ** 2 < R2 && v[1] < yc) v[1] = yc; } } else { // (a computer: smooth all the way, as ever, except one point: the top of the peak, where the pen turns on its straight end)
+      const sm = (P) => ML.smoothPath(P, w * 1.15, 2, Math.max(10, w * 0.37)).map((q) => [q.x, q.y]), h1 = sm(D.slice(0, D.apex + 1)), h2 = sm(D.slice(D.apex + 1));
+      S = ML.stroke(h1.concat(h2), w * 1.15, { corner: w * 1.3, step: 1.5 }); } S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S; // (a computer: the dense curve is kept as drawn, so the peak stays a point)
   }
   if (s.line === 'smear') { // the mark "a push." leaves as it is shoved in
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
