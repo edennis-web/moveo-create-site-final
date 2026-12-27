@@ -9,6 +9,7 @@
   const ML = window.MoveoLine;
   if (!ML || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TRAIL = false; // (the trail behind the mouse: off for now, she didn't like it; the loop round buttons stays)
   const cv = document.createElement('canvas'), c = cv.getContext('2d');
   cv.className = 'cursor'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   let dpr = 1;
@@ -59,7 +60,7 @@
       }
     }
     // the trail: the very points the mouse went through, joined by one smooth curve (Catmull-Rom), so it is as fluid as the hand
-    if (!still) {
+    if (!still && TRAIL) {
       const cut = now - LIFE; // (the tail end slides back smoothly, between points, never jumping a whole bit at a time)
       while (pts.length > 1 && pts[1].t <= cut) pts.shift();
       if (pts.length > 1 && pts[0].t < cut) { const a = pts[0], b = pts[1], f = (cut - a.t) / Math.max(1, b.t - a.t); pts[0] = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, t: cut }; }
@@ -81,7 +82,7 @@
   const look = (t) => { const inText = t && t.closest(TEXT); hide = !!inText; setHot(!inText && t ? t.closest(HOT) : null); };
   const RAW = 'onpointerrawupdate' in window; // (where the browser offers it, the mouse's every move, sooner)
   const take = (e) => { // (each point with its own time, so the line grows and shortens evenly)
-    if (still) return;
+    if (still || !TRAIL) return;
     const E = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     for (const q of (E.length ? E : [e])) { const l = pts[pts.length - 1]; if (!l || Math.hypot(q.clientX - l.x, q.clientY - l.y) > 1.5) pts.push({ x: q.clientX, y: q.clientY, t: Math.min(performance.now(), q.timeStamp || performance.now()) }); }
   };
