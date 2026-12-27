@@ -162,7 +162,7 @@ function lineFor(s) {
     // then on under the word and up, beside it: the line is the rocket's trail, and the rocket rides its tip
     const z0 = mob ? clamp(VW * 0.26, 84, 116) : clamp(Math.min(VW, VH * 1.6) * 0.13, 110, 210) * 1.35, l1 = rectOf($('.copy--launch .ln > span', s.el));
     const zR = mob ? clamp(VW * 0.3, 96, 132) : Math.max(56, Math.min(z0, VW - r.r - w * 0.4 - 6)), ang = -52 * Math.PI / 180, dir = [Math.cos(ang), Math.sin(ang)];
-    const Cx = mob ? VW - zR * 0.78 : l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = mob ? r.b + zR * 1.08 : side ? r.t + r.h * 0.04 : r.b + zR * 0.2; // (on a phone: under the words, at the right, with room for its marks) // (no room beside the first line: beside "launch.", a little low)
+    const Cx = mob ? VW - zR * 0.78 : l1.r + zR * 0.62 < VW - zR * 0.55 ? Math.min(VW - zR * 0.55, Math.max(r.r + w * 0.6 + zR / 2, l1.r + zR * 0.62) + zR * 0.45) : r.r + w * 0.4 + zR / 2, side = l1.r + zR * 0.62 < VW - zR * 0.55, Cy = mob ? r.b + zR * 1.08 : side ? r.t + r.h * 0.04 : r.b + zR * 0.2; // (on a phone: under the words, at the right, with room for its marks) // (no room beside the first line: beside "launch.", a little low)
     const T = [Cx - dir[0] * zR * 0.5, Cy - dir[1] * zR * 0.5]; // (a phone: the line ends short of the rocket)
     // in from the lower left, a soft wave under the words, one tall curl of its own (a drop, not our round loop), then up to the rocket
     const y0 = Math.max(r.b + VH * 0.2, VH * (mob ? 0.86 : 0.84)), lh = mob ? Math.min(VH * 0.2, y0 - T[1] - w * 3) : Math.min(VH * 0.24, y0 - r.b - w * 2), lx = mob ? VW * 0.34 : clamp(lerp(r.r, T[0], 0.2), VW * 0.3, VW - lh * 1.6), lb = lh * 0.42;
@@ -170,7 +170,7 @@ function lineFor(s) {
     const D = [[-w * 3, VH + w * 2], [VW * 0.1, VH * 0.97 - (VH - y0) * 0.3], [lerp(VW * 0.1, lx, 0.45), y0 - VH * 0.035], [lx - lb * 1.25, y0 + VH * 0.01], ...curl.slice(1, -1),
       [lx + lb * (mob ? 1.35 : 1.9), y0 - VH * 0.015], ...(mob ? [[lerp(lx, T[0], 0.72), y0 - VH * 0.03], [T[0] - zR * 0.05, lerp(y0, T[1], 0.5)]] : [[lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)]]), [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
     if (!mob) { // a computer: no loop at all; one clean launch arc (a single smooth curve), in low from the left, sweeping up into the rocket's flight
-      const P0 = [-w * 3, VH * 0.93], C1 = [VW * 0.42, VH * 0.96], C2 = [T[0] - dir[0] * Math.min(VH * 0.55, (VH - T[1]) * 0.9), T[1] - dir[1] * Math.min(VH * 0.55, (VH - T[1]) * 0.9)], P3 = T;
+      const P0 = [-w * 3 + VW * 0.04, VH * 0.93], C1 = [VW * 0.46, VH * 0.96], C2 = [T[0] - dir[0] * Math.min(VH * 0.55, (VH - T[1]) * 0.9), T[1] - dir[1] * Math.min(VH * 0.55, (VH - T[1]) * 0.9)], P3 = T;
       const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
       const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
       const LT = Ls[Ls.length - 1], a0 = LT * 0.16, a1 = LT * 0.7, NL = 3, R0 = Math.min(VH * 0.11, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * 2.6); // (three loops of our line along the way, swelling and settling, before the climb)
@@ -181,7 +181,8 @@ function lineFor(s) {
         const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
         if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
           D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
-        else { const g = (f - FL) / (1 - FL), hh = R0 * 1.15 * Math.pow(Math.sin(Math.PI * g), 2); D.push([q[0] + ty * hh, q[1] - tx * hh]); }
+        else { const g = (f - FL) / (1 - FL), th = g * 2 * Math.PI, v2 = (a1 - a0) * (1 - FL) / (2 * Math.PI), k = Math.min(3, R0 * 2.4 / (2 * v2)); // (a sharp up-and-down: a cusp, so the marker's straight end shows at the top)
+          D.push([q[0] + tx * v2 * Math.sin(th) + ty * k * v2 * (1 - Math.cos(th)), q[1] + ty * v2 * Math.sin(th) - tx * k * v2 * (1 - Math.cos(th))]); }
       }
       D.push(T);
     }
