@@ -158,7 +158,7 @@ function lineFor(s) {
       if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
-      else { const g = (f - FL) / (1 - FL), pkG = 0.56, tn = g < pkG ? Math.max(0, 1 - (pkG - g) / 0.42) : Math.max(0, 1 - (g - pkG) / 0.32), e3 = clamp(Math.min(g, 1 - g) / 0.2), hh = (apexK === k ? 1 : (g < pkG ? Math.pow(tn, 0.9) : Math.pow(tn, 1.25))) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
+      else { const g = (f - FL) / (1 - FL), pkG = 0.56, tn = g < pkG ? Math.max(0, 1 - (pkG - g) / 0.3) : Math.max(0, 1 - (g - pkG) / 0.22), e3 = clamp(Math.min(g - 0.26, 0.78 - g) / 0.05), hh = (apexK === k ? 1 : tn) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
         if (apexK === k) { const fl = w * 0.8; D.apex = D.length; D.push([q[0] + ty * hh - fl, q[1] - tx * hh], [q[0] + ty * hh, q[1] - tx * hh], [q[0] + ty * hh + fl, q[1] - tx * hh]); } else D.push([q[0] + ty * hh, q[1] - tx * hh]); } // (the top: a short straight flat, the marker's straight end)
     }
     return D;
