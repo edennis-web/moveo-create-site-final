@@ -181,8 +181,8 @@ function lineFor(s) {
         const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
         if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
           D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
-        else { const g = (f - FL) / (1 - FL), th = g * 2 * Math.PI, v2 = (a1 - a0) * (1 - FL) / (2 * Math.PI), k = Math.min(3, R0 * 2.4 / (2 * v2)); // (a sharp up-and-down: a cusp, so the marker's straight end shows at the top)
-          D.push([q[0] + tx * v2 * Math.sin(th) + ty * k * v2 * (1 - Math.cos(th)), q[1] + ty * v2 * Math.sin(th) - tx * k * v2 * (1 - Math.cos(th))]); }
+        else { const g = (f - FL) / (1 - FL), pk = 0.38, e3 = clamp(g / pk / 0.55), hh = R0 * 1.25 * (g < pk ? (g / pk) * e3 * e3 * (3 - 2 * e3) : Math.pow(1 - (g - pk) / (1 - pk), 2.2)); // (one low, sharp peak: up and down to a point, the line never crossing itself)
+          D.push([q[0] + ty * hh, q[1] - tx * hh]); }
       }
       D.push(T);
     }
