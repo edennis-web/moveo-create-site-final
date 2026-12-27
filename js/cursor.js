@@ -40,7 +40,7 @@
     const V = [...hot.querySelectorAll('svg, img')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 2 && q.height > 2); // (a drawn logo: round what is seen, not its hidden screen-reader words)
     if (V.length) { const L = Math.min(...V.map((q) => q.left)), R = Math.max(...V.map((q) => q.right)), T = Math.min(...V.map((q) => q.top)), B = Math.max(...V.map((q) => q.bottom)); t = { left: L, top: T, width: R - L, height: B - T }; }
     const small = t.height < 30, h = small ? 18 : Math.min(t.height, 60), w = small ? 5 : Math.min(6, h * 0.3); // (small words, e.g. the logo and the nav button, all get the very same loop; only its length follows the words)
-    let rx = t.width / 2 + h * (hot.tagName === 'BUTTON' ? 2.6 : hot.classList.contains('nav__cta') ? 1.35 : 0.95) + w, ry = (small ? 9 : t.height / 2) + h * (hot.tagName === 'BUTTON' ? 0.75 : 0.5) + w; // (a form's button: a wider loop, round the whole of it)
+    let rx = t.width / 2 + h * (hot.tagName === 'BUTTON' ? 2.2 : hot.classList.contains('nav__cta') ? 1.7 : 0.95) + w, ry = (small ? 9 : t.height / 2) + h * (hot.tagName === 'BUTTON' ? 0.75 : 0.5) + w; // (a form's button: a wider loop, round the whole of it)
     const cx = t.left + t.width / 2, cy = t.top + t.height / 2; // (always centred on the words; near the screen's edge the loop gets a little narrower instead of moving)
     rx = Math.max(t.width / 2 + w, Math.min(rx, (Math.min(cx, innerWidth - cx) - w / 2 - 2) / 1.03)); ry = Math.max(t.height / 2 + w, Math.min(ry, (Math.min(cy, innerHeight - cy) - w / 2 - 2) / 1.03));
     return { S: ML.stroke(loop(cx, cy, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
@@ -84,7 +84,10 @@
         for (let k = 0; k < n; k++) { const p = pts[Math.max(0, k - 3)], q = pts[Math.min(n - 1, k + 3)]; F.push((ML.LO + (1 - ML.LO) * Math.abs(Math.sin(Math.atan2(q.y - p.y, q.x - p.x) - ML.PHI))) / FH); }
         for (let k = 0; k < n; k++) { let sm = 0, c2 = 0; for (let j = -5; j <= 5; j++) { const wv = Math.exp(-((j / 5) ** 2) * 2.5); sm += F[Math.min(n - 1, Math.max(0, k + j))] * wv; c2 += wv; } A.push((W / 2) * sm / c2); } // (the nib's width at each point, from the way it runs there: the site's own thick-thin)
         const gr = c.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, INK); // (see-through, fading to nothing at its tail)
-        c.fillStyle = gr; ML.fill(c, { Q: ML.quads(pts, A) });
+        c.fillStyle = gr; // (one clean outline, both edges, filled at once: smooth, anti-aliased sides, no seams between bits)
+        const L = [], R = [];
+        for (let k = 0; k < n; k++) { const p = pts[Math.max(0, k - 2)], q = pts[Math.min(n - 1, k + 2)]; let tx = q.x - p.x, ty = q.y - p.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d; L.push([pts[k].x - ty * A[k], pts[k].y + tx * A[k]]); R.push([pts[k].x + ty * A[k], pts[k].y - tx * A[k]]); }
+        c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (let k = 1; k < n; k++) c.lineTo(L[k][0], L[k][1]); for (let k = n - 1; k >= 0; k--) c.lineTo(R[k][0], R[k][1]); c.closePath(); c.fill('nonzero');
       }
     }
     if (pts.length > 0 || ring || Math.hypot(mx - hx, my - hy) > 0.5 || Math.hypot(vx, vy) > 5) raf = requestAnimationFrame(tick);
