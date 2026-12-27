@@ -86,8 +86,10 @@
         const gr = c.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, INK); // (see-through, fading to nothing at its tail)
         c.fillStyle = gr; // (one clean outline, both edges, filled at once: smooth, anti-aliased sides, no seams between bits)
         const L = [], R = [];
-        for (let k = 0; k < n; k++) { const p = pts[Math.max(0, k - 2)], q = pts[Math.min(n - 1, k + 2)]; let tx = q.x - p.x, ty = q.y - p.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d; L.push([pts[k].x - ty * A[k], pts[k].y + tx * A[k]]); R.push([pts[k].x + ty * A[k], pts[k].y - tx * A[k]]); }
-        c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (let k = 1; k < n; k++) c.lineTo(L[k][0], L[k][1]); for (let k = n - 1; k >= 0; k--) c.lineTo(R[k][0], R[k][1]); c.closePath(); c.fill('nonzero');
+        for (let k = 0; k < n; k++) { const p = pts[Math.max(0, k - 5)], q = pts[Math.min(n - 1, k + 5)]; let tx = q.x - p.x, ty = q.y - p.y; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d; L.push([pts[k].x - ty * A[k], pts[k].y + tx * A[k]]); R.push([pts[k].x + ty * A[k], pts[k].y - tx * A[k]]); }
+        const side = (E, rev) => { const P = rev ? E.slice().reverse() : E; for (let k = 1; k < P.length - 1; k++) c.quadraticCurveTo(P[k][0], P[k][1], (P[k][0] + P[k + 1][0]) / 2, (P[k][1] + P[k + 1][1]) / 2); c.lineTo(P[P.length - 1][0], P[P.length - 1][1]); }; // (each side one smooth curve, not a chain of tiny straight bits)
+        c.shadowColor = 'rgba(255, 255, 255, 0.35)'; c.shadowBlur = 1.5; // (a hair of soft edge, like ink on paper: no hard pixel steps)
+        c.beginPath(); c.moveTo(L[0][0], L[0][1]); side(L, false); c.lineTo(R[n - 1][0], R[n - 1][1]); side(R, true); c.closePath(); c.fill('nonzero'); c.shadowBlur = 0;
       }
     }
     if (pts.length > 0 || ring || Math.hypot(mx - hx, my - hy) > 0.5 || Math.hypot(vx, vy) > 5) raf = requestAnimationFrame(tick);
