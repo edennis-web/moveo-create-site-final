@@ -166,7 +166,7 @@ function lineFor(s) {
     const T = [Cx - dir[0] * zR * 0.5, Cy - dir[1] * zR * 0.5]; // (a phone: the line ends short of the rocket)
     // in from the lower left, a soft wave under the words, one tall curl of its own (a drop, not our round loop), then up to the rocket
     const y0 = Math.max(r.b + VH * 0.2, VH * (mob ? 0.86 : 0.84)), lh = mob ? Math.min(VH * 0.2, y0 - T[1] - w * 3) : Math.min(VH * 0.24, y0 - r.b - w * 2), lx = mob ? VW * 0.34 : clamp(lerp(r.r, T[0], 0.2), VW * 0.3, VW - lh * 1.6), lb = lh * 0.42;
-    const curl = []; for (let k = 0; k <= 36; k++) { const th = (k / 36) * Math.PI * 2, sx2 = lx + lb * 0.55 * (th / Math.PI - 1) + lb * Math.sin(th) * 0.95, sy2 = y0 - lh * (1 - Math.cos(th)) / 2 * (1 + 0.18 * Math.sin(th)); curl.push([sx2, sy2]); }
+    const curl = []; if (mob) { for (let k = 0; k <= 36; k++) { const th = (k / 36) * Math.PI * 2, sx2 = lx + lb * 0.55 * (th / Math.PI - 1) + lb * Math.sin(th) * 0.95, sy2 = y0 - lh * (1 - Math.cos(th)) / 2 * (1 + 0.18 * Math.sin(th)); curl.push([sx2, sy2]); } } else curl.push(lx, ...ML.ell2(lx, y0, lb * 1.05, lh * 0.72), lx); // (a computer: our own round loop, the site's calm circle of the line, in place of the tall curl)
     const D = [[-w * 3, VH + w * 2], [VW * 0.1, VH * 0.97 - (VH - y0) * 0.3], [lerp(VW * 0.1, lx, 0.45), y0 - VH * 0.035], [lx - lb * 1.25, y0 + VH * 0.01], ...curl.slice(1, -1),
       [lx + lb * (mob ? 1.35 : 1.9), y0 - VH * 0.015], ...(mob ? [[lerp(lx, T[0], 0.72), y0 - VH * 0.03], [T[0] - zR * 0.05, lerp(y0, T[1], 0.5)]] : [[lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)]]), [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
     const S = ML.stroke(D, w * 1.15); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S;
