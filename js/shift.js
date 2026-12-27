@@ -159,10 +159,8 @@ function lineFor(s) {
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
       else { // (a computer: after the loops the pen carries straight on, in one motion: a straight flick up to a flat-cut top, a short drop, and from the bottom of that drop one long rising sweep to the rocket)
-        const E = D[D.length - 1], h = R0 * 1.15, A = [E[0] + h * 0.95, E[1] - h], V = [A[0] + h * 0.6, E[1] + h * 0.18], fl = w * 0.55;
-        for (let t = 1; t <= 6; t++) { const u = t / 6; D.push([lerp(E[0], A[0] - fl, u), lerp(E[1], A[1], u)]); }
-        D.apex = D.length - 1; D.push([A[0], A[1]], [A[0] + fl, A[1]]);
-        for (let t = 1; t <= 4; t++) { const u = t / 4; D.push([lerp(A[0] + fl, V[0], u), lerp(A[1], V[1], u)]); }
+        const E = D[D.length - 1], h = R0 * 0.85, A = [E[0] + h * 1.05, E[1] - h], V = [A[0] + h * 0.85, E[1] + h * 0.15];
+        D.push([lerp(E[0], A[0], 0.55), lerp(E[1], A[1], 0.62)]); D.apex = D.length - 1; D.push(A, [lerp(A[0], V[0], 0.5), lerp(A[1], V[1], 0.45)], V); // (a hand's quick up-and-down in our line: smooth strokes, a tight top)
         const L = Math.hypot(P3[0] - V[0], P3[1] - V[1]), dl = Math.hypot(P3[0] - C2[0], P3[1] - C2[1]) || 1, dv = [(P3[0] - C2[0]) / dl, (P3[1] - C2[1]) / dl], dd = [(V[0] - A[0]) / Math.hypot(V[0] - A[0], V[1] - A[1]), (V[1] - A[1]) / Math.hypot(V[0] - A[0], V[1] - A[1])];
         const K1 = [V[0] + (dd[0] * 0.25 + 0.75) * L * 0.32, V[1] + dd[1] * 0.25 * L * 0.32], K2 = [P3[0] - dv[0] * L * 0.42, P3[1] - dv[1] * L * 0.42];
         for (let t = 1; t <= 48; t++) { const u = t / 48, m = 1 - u; D.push([m * m * m * V[0] + 3 * m * m * u * K1[0] + 3 * m * u * u * K2[0] + u * u * u * P3[0], m * m * m * V[1] + 3 * m * m * u * K1[1] + 3 * m * u * u * K2[1] + u * u * u * P3[1]]); }
