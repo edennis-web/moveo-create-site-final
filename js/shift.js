@@ -179,7 +179,7 @@ function lineFor(s) {
         const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
         if (sL <= a0 || sL >= a1) { D.push(q); continue; }
         const f = (sL - a0) / (a1 - a0), th = f * NL * Math.PI * 2, e2 = Math.min(1, f / 0.22, (1 - f) / 0.4), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.9 + 0.2 * f); // (full, even loops; eased in and out so the line flows into and out of them)
-        D.push([q[0] - tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] - ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]);
+        D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); // (the loops stand up from the line)
       }
       D.push(T);
     }
