@@ -16,7 +16,7 @@
   size(); addEventListener('resize', size);
 
   const HOT = 'a, button, [role="button"], summary, label[for]', TEXT = 'input, textarea, select, [contenteditable="true"]';
-  const INK = 'rgba(255, 255, 255, 0.72)', SHADOW = 'rgba(17, 17, 17, 0.3)';
+  const INK = 'rgba(255, 255, 255, 0.5)', SHADOW = 'rgba(17, 17, 17, 0.18)';
   const W = 8, LIFE = 380, MAXLEN = 210; // (the nib, px; how long a bit of the trail lives, ms; the longest it gets, px)
   const rnd = (k) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   // the site's "circle" ink: one and a bit turns, a little uneven, drifting as it closes; a little different each drawing
@@ -58,15 +58,18 @@
     }
     // the trail: a point every frame from a soft follower, so the line is one smooth curve however the events come
     if (!still) {
-      const k = 1 - Math.pow(1 - 0.5, dt / 16.7); fx += (mx - fx) * k; fy += (my - fy) * k;
+      const k = 1 - Math.pow(1 - 0.35, dt / 16.7); fx += (mx - fx) * k; fy += (my - fy) * k;
       const p = pts[pts.length - 1];
-      if (!p || Math.hypot(fx - p.x, fy - p.y) > 0.35) pts.push({ x: fx, y: fy, t: now });
+      if (!p || Math.hypot(fx - p.x, fy - p.y) > 2.5) pts.push({ x: fx, y: fy, t: now });
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
       let len = 0; for (let i = pts.length - 1; i > 0; i--) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); if (len > MAXLEN) { pts = pts.slice(i); break; } }
       if (!hide && pts.length > 2 && len > 6) {
-        const D = pts.map((q) => [q.x, q.y]); D.push([mx, my]);
-        c.fillStyle = INK; c.shadowColor = SHADOW; c.shadowBlur = 1;
-        ML.fill(c, ML.stroke(D, W));
+        // one even marker stroke with straight-cut ends, drawn through fixed points (midpoint curves), so it never shifts or shakes as it grows and shortens
+        const D = pts.map((q) => [q.x, q.y]); D.push([fx, fy]);
+        c.strokeStyle = INK; c.lineWidth = W; c.lineCap = 'butt'; c.lineJoin = 'round'; c.shadowColor = SHADOW; c.shadowBlur = 1;
+        c.beginPath(); c.moveTo(D[0][0], D[0][1]);
+        for (let i = 1; i < D.length - 1; i++) c.quadraticCurveTo(D[i][0], D[i][1], (D[i][0] + D[i + 1][0]) / 2, (D[i][1] + D[i + 1][1]) / 2);
+        c.lineTo(D[D.length - 1][0], D[D.length - 1][1]); c.stroke();
         c.shadowBlur = 0;
       }
     }
