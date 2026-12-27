@@ -173,13 +173,15 @@ function lineFor(s) {
       const P0 = [-w * 3, VH * 0.93], C1 = [VW * 0.42, VH * 0.96], C2 = [T[0] - dir[0] * Math.min(VH * 0.55, (VH - T[1]) * 0.9), T[1] - dir[1] * Math.min(VH * 0.55, (VH - T[1]) * 0.9)], P3 = T;
       const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
       const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
-      const LT = Ls[Ls.length - 1], a0 = LT * 0.16, a1 = LT * 0.7, NL = 3, R0 = Math.min(VH * 0.11, (a1 - a0) / (NL * 2 * Math.PI) * 3.6); // (three loops of our line along the way, swelling and settling, before the climb)
+      const LT = Ls[Ls.length - 1], a0 = LT * 0.16, a1 = LT * 0.7, NL = 3, R0 = Math.min(VH * 0.11, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * 2.6); // (three loops of our line along the way, swelling and settling, before the climb)
       D.length = 0;
       for (let k = 0; k < B.length; k += 2) {
         const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
         if (sL <= a0 || sL >= a1) { D.push(q); continue; }
-        const f = (sL - a0) / (a1 - a0), th = f * NL * Math.PI * 2, e2 = Math.min(1, f / 0.22, (1 - f) / 0.4), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.9 + 0.2 * f); // (full, even loops; eased in and out so the line flows into and out of them)
-        D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); // (the loops stand up from the line)
+        const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
+        if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
+          D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
+        else { const g = (f - FL) / (1 - FL), hh = R0 * 1.15 * Math.pow(Math.sin(Math.PI * g), 2); D.push([q[0] + ty * hh, q[1] - tx * hh]); }
       }
       D.push(T);
     }
