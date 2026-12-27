@@ -146,26 +146,27 @@ function lineFor(s) {
   if (s.beats) return beatLines(s);
   if (!s.line || !s.anchor) return null;
   const r = rectOf(s.anchor), w = lineW();
-  const launchPath = (P0, C1, C2, P3, a0f, a1f, Rmax, rk = 2.6) => { // the launch line: one smooth curve to the rocket, with two loops of our line along it and a low sharp up-and-down before the climb
+  const launchPath = (P0, C1, C2, P3, a0f, a1f, Rmax, rk = 2.6, peak = true) => { // the launch line: one smooth curve to the rocket, with two loops of our line along it and a low sharp up-and-down before the climb
     const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
     const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
     const LT = Ls[Ls.length - 1], a0 = LT * a0f, a1 = LT * a1f, R0 = Math.min(Rmax, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * rk); // (three loops of our line along the way, swelling and settling, before the climb)
-    const D = [];
+    const D = []; let apexK = -1; for (let k = 0; k < B.length; k += 2) { const f = (Ls[k] - a0) / (a1 - a0); if (f >= 0.64 + 0.36 * 0.5) { apexK = k; break; } }
     for (let k = 0; k < B.length; k += 2) {
       const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
       if (sL <= a0 || sL >= a1) { D.push(q); continue; }
       const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
       if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
-      else { const g = (f - FL) / (1 - FL), th = g * 2 * Math.PI, v2 = (a1 - a0) * (1 - FL) / (2 * Math.PI), k = R0 * 0.6 / v2, xr = 0.72; // (one low peak drawn as a cusp: the pen stops dead at the top and turns, so our marker's straight end shows, the line never crossing itself)
-        D.push([q[0] + tx * xr * v2 * Math.sin(th) + ty * k * v2 * (1 - Math.cos(th)), q[1] + ty * xr * v2 * Math.sin(th) - tx * k * v2 * (1 - Math.cos(th))]); } // (xr < 1: the pen never quite stops, so the up and down strokes never overlap)
+      else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
+      else { const g = (f - FL) / (1 - FL), half = 0.34, tn = Math.max(0, 1 - Math.abs(g - 0.5) / half), e3 = clamp(Math.min(g, 1 - g) / 0.2), hh = (apexK === k ? 1 : Math.pow(tn, 1.35)) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
+        D.push([q[0] + ty * hh, q[1] - tx * hh]); }
     }
     return D;
   };
   if (s.line === 'launch' && mob) { // a phone: in from the lower left, one calm round loop of our line, then straight up to the rocket
     const zR = clamp(VW * 0.3, 96, 132), y0 = VH * 0.895, lw2 = VW * 0.19, lh2 = Math.min(VW * 0.27, VH * 0.16), lx2 = VW * 0.38;
     const T = [VW - zR * 1.05, Math.max(r.b + zR * 1.05, y0 - lh2 - zR * 0.55)], dir = [Math.cos(-62 * Math.PI / 180), Math.sin(-62 * Math.PI / 180)];
-    const cl = Math.min(VH * 0.22, (VH - T[1]) * 0.5), D = launchPath([-w * 3, VH * 0.85], [VW * 0.6, VH * 0.93], [T[0] - dir[0] * cl, T[1] - dir[1] * cl], T, 0.12, 0.86, Math.min(VW * 0.12, VH * 0.075), 3.6); D.push(T); // (the computer's line, made for a phone: two loops, the low sharp peak, then up to the rocket)
+    const cl = Math.min(VH * 0.22, (VH - T[1]) * 0.5), D = launchPath([-w * 3, VH * 0.85], [VW * 0.6, VH * 0.93], [T[0] - dir[0] * cl, T[1] - dir[1] * cl], T, 0.12, 0.86, Math.min(VW * 0.12, VH * 0.075), 3.6 * 0.64 / 0.64, false); D.push(T); // (the computer's line, made for a phone: two loops, the low sharp peak, then up to the rocket)
     const S = ML.stroke(D, w * 1.1); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR;
     const ix = S.pts.findIndex((q) => q.x > VW * 0.5 && q.y < VH * 0.86); S.fR = ix > 0 ? S.pts[ix].len / S.len : 0.7; // (the rocket comes in after the loop)
     S.dirA = Math.atan2(dir[1], dir[0]); return S;
@@ -188,7 +189,7 @@ function lineFor(s) {
       D.length = 0; D.push(...launchPath(P0, C1, C2, P3, 0.16, 0.7, VH * 0.11));
       D.push(T);
     }
-    const S = ML.stroke(D, w * 1.15); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S;
+    const S = mob ? ML.stroke(D, w * 1.15) : ML.stroke(D, w * 1.15, { corner: 1, step: 2 }); S.end = [r.l, r.b + w * 1.4]; S.noDx = true; S.rz = zR; return S; // (a computer: the dense curve is kept as drawn, so the peak stays a point)
   }
   if (s.line === 'smear') { // the mark "a push." leaves as it is shoved in
     let y = r.t + r.h * 0.56; try { // (on the middle of the small letters, measured: the mark points straight at "a push.")
