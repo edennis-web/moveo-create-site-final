@@ -276,11 +276,12 @@ function capsBuild(s) {
   const loop = (cx, cy, r, ax = 1, ay = 1.1) => ML.ell2(cx * VW, cy * VH, r * m * ax, r * m * ay).map(([x, y]) => W(x, y));
   const kl = (cx, cy, deg, h, wd, dir = -1) => ML.loopK(cx * VW, cy * VH, deg * Math.PI / 180, h * m, wd * m, dir).map(([x, y]) => W(x, y)); // (a loop along a line going that way, like a ribbon thrown down)
   const loopDn = (cx, cy, r, ax = 1, ay = 1.1) => ML.ell2(cx * VW, cy * VH, r * m * ax, r * m * ay, true).map(([x, y]) => W(x, y)); // (hangs down from the line)
+  const lead = (D) => { const [a, b] = [D[0], D[4] || D[1]], dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy) || 1, L = VH * 0.3 / K; return [[a[0] + dx / d * L, a[1] + dy / d * L], ...D]; }; // (the same ribbon, with a straight run-in from off the screen added before it)
   const pw = (fx, fy, hd, plan) => pen(fx * VW, fy * VH, hd, plan).map(([x, y]) => W(x, y));
   const more = up ? [
     { c: COL.violet, tc: '#fff', D: pw(1.2, 0.97, 200, [[0.35, 5], [0.45, 130], [0.55, 220], [0.35, -40], [1.6, 10]]) },
   ] : [
-    { c: COL.violet, tc: '#fff', D: pw(0.49 - Math.cos(75 * Math.PI / 180) * 0.4 * m * ls / VW, 0.07 - Math.sin(75 * Math.PI / 180) * 0.4 * m * ls / VH, 75, [[0.4, 0], [0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]]) }, // (in from above the top, so its first words never fade at an end on screen; a loose loop turning the other way, then a long swing off)
+    { c: COL.violet, tc: '#fff', D: lead(pw(0.49, 0.07, 75, [[0.3, -15], [0.3, -40], [0.5, -120], [0.65, -225], [0.4, 70], [0.35, -45], [1.6, 5]])) }, // (in from above the top, so its first words never fade at an end on screen; a loose loop turning the other way, then a long swing off)
   ];
   more.forEach((q, j) => { const S = ML.stroke(q.D, w); S.c = q.c; S.tc = q.tc; S.a = 0; S.b = 0; S.d = [13.95 + j * 0.14, 0.9]; out.push(S); });
   // the black one, over them all, with the buzzwords; later the camera goes into it
@@ -692,7 +693,7 @@ const DOODS = [ // (each one says something about its words; rot: its own tilt; 
   { sel: '.bt:nth-child(1) > span', id: 'bulb', p: 13, at: [-0.05, -0.38], atM: [0.1, -1.6], d: 0.5, k: 1.1, r: -12 },
   { sel: '.bt:nth-child(3) > span', id: 'thumbs', p: 11, at: [1.04, -0.54], atM: [0.86, 2.95], d: 1.9, k: 1, r: 8 },
   { sel: '#clients-title .ln + .ln > span', id: 'smile', p: 2, at: [1.1, -0.35], atM: false, d: 0.9, k: 1.2, r: 6, rot: 12 },
-  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 0.82], atM: [1.75, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
+  { sel: '#contact-title b', id: 'planeL', p: 4, at: [1.72, 1.0], atM: [1.75, 0.8], s: 1.15, d: 0.9, k: 1.5, r: 8, rot: -4 },
 ];
 function buildDood() {
   $$('.dood').forEach((e) => e.remove());
@@ -711,7 +712,7 @@ function buildDood() {
     }
     const z = sz * ((mob && q.sM) || q.s || 1), at = (mob && q.atM) || q.at, x = mob && q.midM ? (hr.width - z) / 2 : clamp(br.left - hr.left + br.width * at[0] - z / 2, 6, hr.width - z - 6), // (midM: in the middle of a phone screen)
       y = br.top - hr.top + br.height * at[1] - z / 2;
-    if (q.id === 'planeL' && !mob) { const f = $('.contact'); if (f) { const fl = f.getBoundingClientRect().left - hr.left, tr = br.right - hr.left; if (fl - tr < z * 1.2) return { q, host, x: br.left - hr.left + br.width * 0.6 - z / 2, y: br.bottom - hr.top - z * 0.12, z }; return { q, host, x: Math.max(tr + z * 0.08, Math.min(x, fl - z * 1.1)), y, z }; } } // (on any width it stays beside "shy.", never over the form; with no room beside it, just under it)
+    if (q.id === 'planeL' && !mob) { const f = $('.contact'); if (f) { const fl = f.getBoundingClientRect().left - hr.left, tr = br.right - hr.left; if (fl - tr < z * 1.2) return { q, host, x: br.left - hr.left + br.width * 0.6 - z / 2, y: br.bottom - hr.top + z * 0.02, z }; return { q, host, x: Math.max(tr + z * 0.08, Math.min(x, fl - z * 1.1)), y, z }; } } // (on any width it stays beside "shy.", never over the form; with no room beside it, just under it)
     return { q, host, x, y, z };
   }).filter(Boolean);
   root.classList.remove('measuring');
@@ -895,6 +896,7 @@ const freeFrom = () => ($('.sec') ? $('.sec').offsetTop : maxY()); // (the clien
 const stepping = () => true; // (all the way down: one scroll, one step, the same feel both ways)
 function step(dir) {
   const goingOn = tween && Math.sign(tween.to - scrollY) === dir, from = goingOn ? tween.to : scrollY, S = stops(); // (the other way, mid-move: back from where we are)
+  if (goingOn && tween.t0 && performance.now() - tween.t0 < tween.dur * 0.8) return; // (another push while a move is still well under way: it doesn't chain on past the next page, e.g. the dive into the clients)
   if (tween && !goingOn) tween.v = 0;
   const to = dir > 0 ? S.find((v) => v > from + 4) : [...S].reverse().find((v) => v < from - 4);
   if (to !== undefined) tweenTo(to);
@@ -979,7 +981,7 @@ function tweenTo(y, quick) {
   const total = T[N], dur = clamp(total * 1000 * (toLaunch ? 1.35 : 1), quick ? 800 : 700, quick ? 1800 : toLaunch ? 4300 : beats3 ? 5200 : 3000) * (beats3 ? 0.6 : 1), t0 = performance.now(); // (from SHIFT on to the three words: a little quicker)
   const going = tween && tween.v > 0.02; // (already moving: carry on, easing only into the stop)
   const ease = going ? (t) => Math.sin(Math.PI * t / 2) : (t) => (1 - Math.cos(Math.PI * t)) / 2;
-  const me = tween = { to: y };
+  const me = tween = { to: y, t0, dur };
   const step = (now) => {
     if (tween !== me) return;
     const t = clamp((now - t0) / dur), want = ease(t) * total; me.v = t < 1 ? Math.abs(ease(Math.min(1, t + 0.02)) - ease(t)) * 50 : 0;
