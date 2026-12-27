@@ -23,7 +23,7 @@
   const loop = (cx, cy, rx, ry, seed) => {
     const N = 96, turns = 1.14, p1 = rnd(seed) * 6.28, p2 = rnd(seed + 9) * 6.28, P = [];
     for (let i = 0; i <= N; i++) {
-      const u = i / N, a = Math.PI * 1.15 + u * turns * Math.PI * 2, g = 1 + 0.035 * Math.sin(u * 7.1 + p1) + 0.015 * Math.sin(u * 15 + p2) + 0.05 * u;
+      const u = i / N, a = Math.PI * 1.15 + u * turns * Math.PI * 2, g = 1 + 0.035 * Math.sin(u * 7.1 + p1) + 0.015 * Math.sin(u * 15 + p2) + 0.05 * (u - 0.5);
       P.push([cx + Math.cos(a) * rx * g, cy + Math.sin(a) * ry * g]);
     }
     return P;
@@ -37,9 +37,12 @@
     // round the words (its text), not the whole box: a little air between the loop and the letters, never over them, never off the screen
     const r = hot.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(hot);
     let t = g.getBoundingClientRect(); if (!t.width || !t.height) t = r;
+    const V = [...hot.querySelectorAll('svg, img')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 2 && q.height > 2); // (a drawn logo: round what is seen, not its hidden screen-reader words)
+    if (V.length) { const L = Math.min(...V.map((q) => q.left)), R = Math.max(...V.map((q) => q.right)), T = Math.min(...V.map((q) => q.top)), B = Math.max(...V.map((q) => q.bottom)); t = { left: L, top: T, width: R - L, height: B - T }; }
     const small = t.height < 30, h = small ? 18 : Math.min(t.height, 60), w = small ? 5 : Math.min(6, h * 0.3); // (small words, e.g. the logo and the nav button, all get the very same loop; only its length follows the words)
-    const rx = t.width / 2 + h * 0.95 + w, ry = (small ? 9 : t.height / 2) + h * 0.5 + w;
-    const cx = Math.min(Math.max(t.left + t.width / 2, rx * 1.02 + w / 2 + 2), innerWidth - rx * 1.06 - w / 2 - 2), cy = Math.min(Math.max(t.top + t.height / 2, ry * 1.02 + w / 2 + 2), innerHeight - ry * 1.06 - w / 2 - 2); // (centred on the words; only nudged in if it would leave the screen)
+    let rx = t.width / 2 + h * (hot.tagName === 'BUTTON' ? 3.2 : 0.95) + w, ry = (small ? 9 : t.height / 2) + h * (hot.tagName === 'BUTTON' ? 0.75 : 0.5) + w; // (a form's button: a wider loop, round the whole of it)
+    const cx = t.left + t.width / 2, cy = t.top + t.height / 2; // (always centred on the words; near the screen's edge the loop gets a little narrower instead of moving)
+    rx = Math.max(t.width / 2 + w, Math.min(rx, (Math.min(cx, innerWidth - cx) - w / 2 - 2) / 1.03)); ry = Math.max(t.height / 2 + w, Math.min(ry, (Math.min(cy, innerHeight - cy) - w / 2 - 2) / 1.03));
     return { S: ML.stroke(loop(cx, cy, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
   };
   const setHot = (el) => { if (el === hot) return; hot = el; ring = el ? buildRing() : null; t0 = performance.now(); };
