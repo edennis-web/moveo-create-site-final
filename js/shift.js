@@ -150,7 +150,7 @@ function lineFor(s) {
     const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
     const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
     const LT = Ls[Ls.length - 1], a0 = LT * a0f, a1 = LT * a1f, R0 = Math.min(Rmax, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * rk); // (three loops of our line along the way, swelling and settling, before the climb)
-    const D = []; let apexK = -1; for (let k = 0; k < B.length; k += 2) { const f = (Ls[k] - a0) / (a1 - a0); if (f >= 0.64 + 0.36 * 0.56) { apexK = k; break; } }
+    const D = [];
     for (let k = 0; k < B.length; k += 2) {
       const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
       if (sL <= a0 || sL >= a1) { D.push(q); continue; }
@@ -158,8 +158,15 @@ function lineFor(s) {
       if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
-      else { const g = (f - FL) / (1 - FL), pkG = 0.56, tn = g < pkG ? Math.max(0, 1 - (pkG - g) / 0.3) : Math.max(0, 1 - (g - pkG) / 0.22), e3 = clamp(Math.min(g - 0.26, 0.78 - g) / 0.05), hh = (apexK === k ? 1 : tn) * R0 * 1.1 * e3 * e3 * (3 - 2 * e3); // (one low sharp peak like a pen flick: two nearly straight strokes meeting at one point, so the marker's straight end shows; never crossing)
-        if (apexK === k) { const fl = w * 0.8; D.apex = D.length; D.push([q[0] + ty * hh - fl, q[1] - tx * hh], [q[0] + ty * hh, q[1] - tx * hh], [q[0] + ty * hh + fl, q[1] - tx * hh]); } else D.push([q[0] + ty * hh, q[1] - tx * hh]); } // (the top: a short straight flat, the marker's straight end)
+      else { // (a computer: after the loops the pen carries straight on, in one motion: a straight flick up to a flat-cut top, a short drop, and from the bottom of that drop one long rising sweep to the rocket)
+        const E = D[D.length - 1], h = R0 * 1.15, A = [E[0] + h * 0.95, E[1] - h], V = [A[0] + h * 0.6, E[1] + h * 0.18], fl = w * 0.55;
+        for (let t = 1; t <= 6; t++) { const u = t / 6; D.push([lerp(E[0], A[0] - fl, u), lerp(E[1], A[1], u)]); }
+        D.apex = D.length - 1; D.push([A[0], A[1]], [A[0] + fl, A[1]]);
+        for (let t = 1; t <= 4; t++) { const u = t / 4; D.push([lerp(A[0] + fl, V[0], u), lerp(A[1], V[1], u)]); }
+        const L = Math.hypot(P3[0] - V[0], P3[1] - V[1]), dl = Math.hypot(P3[0] - C2[0], P3[1] - C2[1]) || 1, dv = [(P3[0] - C2[0]) / dl, (P3[1] - C2[1]) / dl], dd = [(V[0] - A[0]) / Math.hypot(V[0] - A[0], V[1] - A[1]), (V[1] - A[1]) / Math.hypot(V[0] - A[0], V[1] - A[1])];
+        const K1 = [V[0] + (dd[0] * 0.25 + 0.75) * L * 0.32, V[1] + dd[1] * 0.25 * L * 0.32], K2 = [P3[0] - dv[0] * L * 0.42, P3[1] - dv[1] * L * 0.42];
+        for (let t = 1; t <= 48; t++) { const u = t / 48, m = 1 - u; D.push([m * m * m * V[0] + 3 * m * m * u * K1[0] + 3 * m * u * u * K2[0] + u * u * u * P3[0], m * m * m * V[1] + 3 * m * m * u * K1[1] + 3 * m * u * u * K2[1] + u * u * u * P3[1]]); }
+        break; }
     }
     return D;
   };
