@@ -40,7 +40,7 @@
     const V = [...hot.querySelectorAll('svg, img')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 2 && q.height > 2); // (a drawn logo: round what is seen, not its hidden screen-reader words)
     if (V.length) { const L = Math.min(...V.map((q) => q.left)), R = Math.max(...V.map((q) => q.right)), T = Math.min(...V.map((q) => q.top)), B = Math.max(...V.map((q) => q.bottom)); t = { left: L, top: T, width: R - L, height: B - T }; }
     const small = t.height < 30, h = small ? 18 : Math.min(t.height, 60), w = small ? 5 : Math.min(6, h * 0.3); // (small words, e.g. the logo and the nav button, all get the very same loop; only its length follows the words)
-    let rx = t.width / 2 + h * (hot.tagName === 'BUTTON' ? 3.2 : 0.95) + w, ry = (small ? 9 : t.height / 2) + h * (hot.tagName === 'BUTTON' ? 0.75 : 0.5) + w; // (a form's button: a wider loop, round the whole of it)
+    let rx = t.width / 2 + h * (hot.tagName === 'BUTTON' ? 2.6 : hot.classList.contains('nav__cta') ? 1.35 : 0.95) + w, ry = (small ? 9 : t.height / 2) + h * (hot.tagName === 'BUTTON' ? 0.75 : 0.5) + w; // (a form's button: a wider loop, round the whole of it)
     const cx = t.left + t.width / 2, cy = t.top + t.height / 2; // (always centred on the words; near the screen's edge the loop gets a little narrower instead of moving)
     rx = Math.max(t.width / 2 + w, Math.min(rx, (Math.min(cx, innerWidth - cx) - w / 2 - 2) / 1.03)); ry = Math.max(t.height / 2 + w, Math.min(ry, (Math.min(cy, innerHeight - cy) - w / 2 - 2) / 1.03));
     return { S: ML.stroke(loop(cx, cy, rx, ry, seed), w), r, col: colourAt(hot.parentElement || hot) };
