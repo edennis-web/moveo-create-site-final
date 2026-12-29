@@ -240,6 +240,7 @@ b, em { font-weight: 700; }
   .clients .sec__title { font-size: var(--big); margin-bottom: clamp(40px, 7vh, 64px); }
   .clients .sec__title .ln { display: block; }
   .clients .sec__title .ln + .ln { margin-left: 0; margin-top: .3em; } /* (room for the line under "created") */
+  .mq li { height: 52px; padding: 0 30px; } .mq img { width: calc(var(--q) * 42px); } /* (a phone: the logos bigger, easy to read) */
   .end { min-height: 0; padding-top: clamp(100px, 16vh, 140px); }
   .end .sec__title { font-size: var(--big); }
 }

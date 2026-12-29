@@ -146,7 +146,7 @@ function lineFor(s) {
   if (s.beats) return beatLines(s);
   if (!s.line || !s.anchor) return null;
   const r = rectOf(s.anchor), w = lineW();
-  const launchPath = (P0, C1, C2, P3, a0f, a1f, Rmax, rk = 2.6, peak = true) => { // the launch line: one smooth curve to the rocket, with two loops of our line along it and a low sharp up-and-down before the climb
+  const launchPath = (P0, C1, C2, P3, a0f, a1f, Rmax, rk = 2.6, peak = true, ed = 0.3) => { // the launch line: one smooth curve to the rocket, with two loops of our line along it and a low sharp up-and-down before the climb
     const B = []; for (let k = 0; k <= 240; k++) { const u = k / 240, m = 1 - u; B.push([m * m * m * P0[0] + 3 * m * m * u * C1[0] + 3 * m * u * u * C2[0] + u * u * u * P3[0], m * m * m * P0[1] + 3 * m * m * u * C1[1] + 3 * m * u * u * C2[1] + u * u * u * P3[1]]); }
     const Ls = [0]; for (let k = 1; k < B.length; k++) Ls.push(Ls[k - 1] + Math.hypot(B[k][0] - B[k - 1][0], B[k][1] - B[k - 1][1]));
     const LT = Ls[Ls.length - 1], a0 = LT * a0f, a1 = LT * a1f, R0 = Math.min(Rmax, (a1 - a0) * 0.64 / (2 * 2 * Math.PI) * rk); // (three loops of our line along the way, swelling and settling, before the climb)
@@ -155,7 +155,7 @@ function lineFor(s) {
       const sL = Ls[k], q = B[k], p = B[Math.max(0, k - 2)], nx = B[Math.min(B.length - 1, k + 2)]; let tx = nx[0] - p[0], ty = nx[1] - p[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
       if (sL <= a0 || sL >= a1) { D.push(q); continue; }
       const f = (sL - a0) / (a1 - a0), FL = 0.64; // (two full loops of our line, then one open rise-and-fall into the climb: no tiny loop)
-      if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / 0.3, (1 - g) / 0.3), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
+      if (f < FL) { const g = f / FL, th = g * 2 * Math.PI * 2, e2 = Math.min(1, g / ed, (1 - g) / ed), r = R0 * e2 * e2 * (3 - 2 * e2) * (0.92 + 0.16 * g);
         D.push([q[0] + tx * r * Math.sin(th) + ty * r * (1 - Math.cos(th)), q[1] + ty * r * Math.sin(th) - tx * r * (1 - Math.cos(th))]); }
       else if (!peak) D.push(q); // (a phone: no room for the peak; straight on into the climb)
       else { // (a computer: after the loops the pen carries straight on, in one motion: a straight flick up to a flat-cut top, a short drop, and from the bottom of that drop one long rising sweep to the rocket)
@@ -191,7 +191,7 @@ function lineFor(s) {
       [lx + lb * (mob ? 1.35 : 1.9), y0 - VH * 0.015], ...(mob ? [[lerp(lx, T[0], 0.72), y0 - VH * 0.03], [T[0] - zR * 0.05, lerp(y0, T[1], 0.5)]] : [[lerp(lx, T[0], 0.65), lerp(y0, T[1], 0.45)]]), [T[0] - dir[0] * w * 1.6, T[1] - dir[1] * w * 1.6], T];
     if (!mob) { // a computer: no loop at all; one clean launch arc (a single smooth curve), in low from the left, sweeping up into the rocket's flight
       const P0 = [-w * 3 + VW * 0.04, VH * 0.93], C1 = [VW * 0.46, VH * 0.96], C2 = [T[0] - dir[0] * Math.min(VH * 0.55, (VH - T[1]) * 0.9), T[1] - dir[1] * Math.min(VH * 0.55, (VH - T[1]) * 0.9)], P3 = T;
-      const LP = launchPath(P0, C1, C2, P3, 0.16, 0.7, VH * 0.11); D.length = 0; D.push(...LP); D.apex = LP.apex;
+      const LP = launchPath(P0, C1, C2, P3, 0.14, 0.86, VH * 0.1, 2.2, false, 0.12); D.length = 0; D.push(...LP); D.apex = LP.apex; // (two loops of our line, then the climb: nothing in between)
       D.push(T);
     }
     let S; if (true) { S = ML.stroke(D, w * 1.15); if (false) { // (no flat cut on the peak: it flows like the rest of the line) const Pa = D[D.apex + 1], yc = Pa[1] - w * 0.15, R2 = (w * 3) ** 2; // (the top of the peak cut off flat, like the straight end of our marker: every corner of the stroke near the peak kept at or under one level line)
@@ -1035,7 +1035,11 @@ const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersec
 $$('.sec').forEach((s) => io.observe(s));
 { const cl = $('.clients'); if (cl) { io.unobserve(cl); const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { cl.classList.add('is-seen'); io2.disconnect(); } }), { threshold: 0.6 }); io2.observe(cl); } } // (the clients come in as they settle)
 /* the clients: two calm rows sliding past (each row's logos twice, so it never ends) */
-$$('.mq__track').forEach((tr) => [...tr.children].forEach((li) => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); tr.appendChild(c); }));
+$$('.mq__track').forEach((tr) => { // (a few logos: repeated until one turn of the row is wider than any screen, then doubled for the endless slide)
+  const orig = [...tr.children], dup = () => orig.forEach((li) => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); tr.appendChild(c); });
+  for (let k = 0; k < 12 && tr.scrollWidth < Math.max(innerWidth, screen.width, 1920) * 1.05; k++) dup();
+  [...tr.children].forEach((li) => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); tr.appendChild(c); });
+});
 
 /* ------------------------------------------------ the form (no endpoint yet: data-endpoint) */
 const form = $('.contact');
