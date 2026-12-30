@@ -124,7 +124,7 @@ b, em { font-weight: 700; }
 @keyframes mq { to { transform: translateX(-50%); } }
 .mq li { flex: none; height: clamp(30px, min(3.4vw, 5.4vh), 54px); padding: 0 clamp(22px, 2.8vw, 44px); display: flex; align-items: center; }
 .mq img { display: block; width: calc(var(--q) * clamp(26px, 2.6vw, 40px)); height: auto; max-height: 100%; object-fit: contain; filter: grayscale(1) brightness(0); opacity: .7; transition: opacity .4s, filter .4s; }
-.mq .is-gray img { filter: grayscale(1) contrast(1.15); }
+.mq .is-gray img { filter: grayscale(1) brightness(.78) contrast(1.35); opacity: .9; } /* logos with white details (Terem, Shlomo): grey, not a black blob */
 .mq li:hover img { opacity: 1; filter: none; }
 .mq .is-white:hover img { filter: brightness(0); }
 
