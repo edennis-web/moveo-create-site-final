@@ -122,8 +122,8 @@ b, em { font-weight: 700; }
 .mq--rev .mq__track { animation-direction: reverse; animation-duration: 80s; }
 .mq:hover .mq__track { animation-play-state: paused; }
 @keyframes mq { to { transform: translateX(-50%); } }
-.mq li { flex: none; height: clamp(30px, min(3.4vw, 5.4vh), 54px); padding: 0 clamp(22px, 2.8vw, 44px); display: flex; align-items: center; }
-.mq img { display: block; width: calc(var(--q) * clamp(26px, 2.6vw, 40px)); height: auto; max-height: 100%; object-fit: contain; filter: grayscale(1) brightness(0); opacity: .7; transition: opacity .4s, filter .4s; }
+.mq li { flex: none; height: clamp(34px, min(3.9vw, 6.2vh), 62px); padding: 0 clamp(22px, 2.8vw, 44px); display: flex; align-items: center; }
+.mq img { display: block; width: calc(var(--q) * clamp(30px, 3vw, 46px)); height: auto; max-height: 100%; object-fit: contain; filter: grayscale(1) brightness(0); opacity: .7; transition: opacity .4s, filter .4s; }
 .mq .is-gray img { filter: grayscale(1) brightness(.78) contrast(1.35); opacity: .9; } /* logos with white details (Terem, Shlomo): grey, not a black blob */
 .mq li:hover img { opacity: 1; filter: none; }
 .mq .is-white:hover img { filter: brightness(0); }
@@ -240,7 +240,7 @@ b, em { font-weight: 700; }
   .clients .sec__title { font-size: var(--big); margin-bottom: clamp(40px, 7vh, 64px); }
   .clients .sec__title .ln { display: block; }
   .clients .sec__title .ln + .ln { margin-left: 0; margin-top: .3em; } /* (room for the line under "created") */
-  .mq li { height: 52px; padding: 0 30px; } .mq img { width: calc(var(--q) * 42px); } /* (a phone: the logos bigger, easy to read) */
+  .mq li { height: 64px; padding: 0 30px; } .mq img { width: calc(var(--q) * 51px); } /* (a phone: the logos bigger, easy to read) */
   .end { min-height: 0; padding-top: clamp(100px, 16vh, 140px); }
   .end .sec__title { font-size: var(--big); }
 }
